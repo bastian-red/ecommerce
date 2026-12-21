@@ -1,6 +1,6 @@
 # Build context is the repo root: docker build -f infra/Dockerfile.web .
 # The web app also deploys cleanly to Vercel; this image is for self-hosting.
-FROM node:20-slim AS base
+FROM node:24-slim AS base
 ENV PNPM_HOME="/pnpm" PATH="/pnpm:$PATH" COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /app

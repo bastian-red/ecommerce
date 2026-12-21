@@ -166,7 +166,7 @@ E2E test asserts the mock checkout page 404s unless `PAYMENTS_DRIVER=mock`.
 
 ## Running it
 
-Requires Node 20+, pnpm 9, and Docker.
+Requires Node 24+, pnpm 9, and Docker.
 
 ```bash
 cp .env.example .env
