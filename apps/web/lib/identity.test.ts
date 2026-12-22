@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { extractTokens, resolve } from './contrast';
@@ -37,15 +37,20 @@ const shopLight = extractTokens(globals, ':root');
 const shopDark = { ...shopLight, ...extractTokens(globals, '@media (prefers-color-scheme: dark)') };
 const adminLight = { ...shopLight, ...extractTokens(adminCss, "[data-surface='admin']") };
 
-/** Every face this app pulls out of `next/font/google`. */
+/**
+ * Every face this app loads: the `<Face>` directory of each self-hosted
+ * `./fonts/<Face>/...` path a `next/font/local` call points at.
+ *
+ * Deliberately the same regex `web/scripts/identity-distinct.mjs` uses, because
+ * that script is the only check that can see across repos and it parses this exact
+ * shape: a SINGLE-quoted `'./fonts/<Face>/` path. Write the paths another way and
+ * the cross-repo check reads zero faces from this project and reports success
+ * while checking nothing.
+ */
 function importedFaces(): string[] {
-  const line = /import\s*\{([^}]*)\}\s*from\s*'next\/font\/google'/.exec(layout);
-  if (!line) throw new Error('layout.tsx imports nothing from next/font/google');
-  return line[1]!
-    .split(',')
-    .map((name) => name.trim())
-    .filter(Boolean)
-    .sort();
+  const faces = new Set<string>();
+  for (const m of layout.matchAll(/'\.\/fonts\/([A-Za-z0-9_]+)\//g)) faces.add(m[1]!);
+  return [...faces].sort();
 }
 
 describe('visual identity', () => {
@@ -65,6 +70,23 @@ describe('visual identity', () => {
     // Exact, not "at least": an extra face is how a shared house style creeps
     // back in one import at a time.
     expect(importedFaces()).toEqual([...IDENTITY.fonts].sort());
+  });
+
+  it('self-hosts every face, with its licence beside it, and fetches nothing from Google', () => {
+    // CI failed intermittently while `next/font/google` fetched the faces at
+    // build time. See the comment above the faces in `app/layout.tsx`.
+    expect(layout).not.toMatch(/from\s*['"]next\/font\/google['"]/);
+    expect(layout).toMatch(/import localFont from 'next\/font\/local'/);
+    for (const face of IDENTITY.fonts) {
+      const dir = join(APP, 'fonts', face);
+      const files = readdirSync(dir).filter((f) => f.endsWith('.woff2'));
+      expect(files, `${face} woff2`).not.toHaveLength(0);
+      for (const file of files)
+        expect(layout, `${face}/${file} is loaded`).toContain(`./fonts/${face}/${file}`);
+      expect(readFileSync(join(dir, 'OFL.txt'), 'utf8'), `${face} licence`).toMatch(
+        /SIL Open Font License/i,
+      );
+    }
   });
 
   it('keeps the storefront sharper than the console', () => {

@@ -1,7 +1,7 @@
 import './globals.css';
 import './admin.css';
 import type { Metadata, Viewport } from 'next';
-import { Archivo, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 /**
@@ -19,26 +19,48 @@ import type { ReactNode } from 'react';
  * are compared character by character rather than read as words, and a
  * proportional face makes that measurably harder.
  *
- * All three are self-hosted by next/font at build time, so no runtime request
- * leaves for a font CDN.
+ * The faces are self-hosted latin-subset woff2 files, committed in
+ * `app/fonts/<Face>/` beside their SIL Open Font License. `next/font/google`
+ * downloads them during `next build` instead, and CI failed on that fetch
+ * intermittently: a build that depends on a third party is not reproducible.
+ * `lib/identity.test.ts` and `web/scripts/identity-distinct.mjs` read the face
+ * names from the single-quoted `./fonts/<Face>/` paths below, so keep that shape.
  */
-const display = Instrument_Serif({
-  subsets: ['latin'],
-  weight: ['400'],
+const display = localFont({
+  src: [
+    {
+      path: './fonts/Instrument_Serif/instrument-serif-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+  ],
+  display: 'swap',
   variable: '--font-display',
-  display: 'swap',
+  // A serif, so its metric-matched fallback is one too.
+  adjustFontFallback: 'Times New Roman',
 });
-const ui = Archivo({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const ui = localFont({
+  src: [
+    { path: './fonts/Archivo/archivo-latin-wght-normal.woff2', weight: '100 900', style: 'normal' },
+  ],
+  display: 'swap',
   variable: '--font-ui',
-  display: 'swap',
 });
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
+const mono = localFont({
+  src: [
+    {
+      path: './fonts/IBM_Plex_Mono/ibm-plex-mono-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/IBM_Plex_Mono/ibm-plex-mono-latin-500-normal.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+  ],
   display: 'swap',
+  variable: '--font-mono',
 });
 
 export const metadata: Metadata = {
