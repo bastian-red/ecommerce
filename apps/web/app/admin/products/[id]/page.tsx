@@ -26,32 +26,34 @@ export default async function AdminProductPage({ params }: { params: Promise<{ i
         {product.slug} · {product.category?.name ?? 'Uncategorised'}
       </p>
 
-      <div className="shop-layout" style={{ gridTemplateColumns: '1fr 340px' }}>
+      <div className="shop-layout with-aside">
         <section>
           <h3>Variants</h3>
           {product.variants.length === 0 ? (
             <p className="empty">No variants yet. A product with no variant cannot be bought.</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>SKU</th>
-                  <th className="num">Price</th>
-                  <th className="num">Available</th>
-                </tr>
-              </thead>
-              <tbody>
-                {product.variants.map((variant) => (
-                  <tr key={variant.id} data-testid="admin-variant-row" data-sku={variant.sku}>
-                    <td>{variant.name}</td>
-                    <td className="mono">{variant.sku}</td>
-                    <td className="num">{formatMoney(variant.priceCents)}</td>
-                    <td className="num">{variant.availableStock}</td>
+            <div className="table-wrap" role="region" aria-label="Variants" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th className="num">Price</th>
+                    <th className="num">Available</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {product.variants.map((variant) => (
+                    <tr key={variant.id} data-testid="admin-variant-row" data-sku={variant.sku}>
+                      <td>{variant.name}</td>
+                      <td className="mono">{variant.sku}</td>
+                      <td className="num">{formatMoney(variant.priceCents)}</td>
+                      <td className="num">{variant.availableStock}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
         <aside>

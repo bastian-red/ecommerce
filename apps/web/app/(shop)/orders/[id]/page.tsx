@@ -75,29 +75,31 @@ export default async function OrderPage({
         </p>
       )}
 
-      <table style={{ marginTop: 24 }}>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th className="num">Qty</th>
-            <th className="num">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {order.items.map((item) => (
-            <tr key={item.id} data-testid="order-item" data-sku={item.sku}>
-              <td>
-                {item.productTitle}
-                <div className="product-meta">
-                  {item.variantName} · {item.sku}
-                </div>
-              </td>
-              <td className="num">{item.quantity}</td>
-              <td className="num">{formatMoney(item.lineTotalCents, order.currency)}</td>
+      <div className="table-wrap" role="region" aria-label="Items" tabIndex={0}>
+        <table style={{ marginTop: 24 }}>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th className="num">Qty</th>
+              <th className="num">Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {order.items.map((item) => (
+              <tr key={item.id} data-testid="order-item" data-sku={item.sku}>
+                <td>
+                  {item.productTitle}
+                  <div className="product-meta">
+                    {item.variantName} · {item.sku}
+                  </div>
+                </td>
+                <td className="num">{item.quantity}</td>
+                <td className="num">{formatMoney(item.lineTotalCents, order.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="summary" style={{ marginTop: 24 }}>
         <div className="summary-row">

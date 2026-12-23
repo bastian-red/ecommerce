@@ -24,38 +24,40 @@ export default async function AdminLedgerPage() {
       {entries.length === 0 ? (
         <p className="empty">No movements yet</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>SKU</th>
-              <th>Movement</th>
-              <th className="num">On hand</th>
-              <th className="num">Reserved</th>
-              <th>Order</th>
-              <th>Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map((entry) => {
-              const onHand = delta(entry.onHandDelta);
-              const reserved = delta(entry.reservedDelta);
-              return (
-                <tr key={entry.id} data-testid="ledger-row" data-kind={entry.kind}>
-                  <td className="mono">{entry.createdAt.slice(0, 19).replace('T', ' ')}</td>
-                  <td className="mono">{entry.sku}</td>
-                  <td>
-                    <span className="badge">{entry.kind}</span>
-                  </td>
-                  <td className={`num ${onHand.className}`}>{onHand.text}</td>
-                  <td className={`num ${reserved.className}`}>{reserved.text}</td>
-                  <td className="mono">{entry.orderNumber ?? '-'}</td>
-                  <td className="muted">{entry.reason || '-'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap" role="region" aria-label="Stock movements" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>SKU</th>
+                <th>Movement</th>
+                <th className="num">On hand</th>
+                <th className="num">Reserved</th>
+                <th>Order</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry) => {
+                const onHand = delta(entry.onHandDelta);
+                const reserved = delta(entry.reservedDelta);
+                return (
+                  <tr key={entry.id} data-testid="ledger-row" data-kind={entry.kind}>
+                    <td className="mono">{entry.createdAt.slice(0, 19).replace('T', ' ')}</td>
+                    <td className="mono">{entry.sku}</td>
+                    <td>
+                      <span className="badge">{entry.kind}</span>
+                    </td>
+                    <td className={`num ${onHand.className}`}>{onHand.text}</td>
+                    <td className={`num ${reserved.className}`}>{reserved.text}</td>
+                    <td className="mono">{entry.orderNumber ?? '-'}</td>
+                    <td className="muted">{entry.reason || '-'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

@@ -20,7 +20,7 @@ export default async function CheckoutPage() {
   return (
     <main className="container">
       <h1>Checkout</h1>
-      <div className="shop-layout" style={{ gridTemplateColumns: '1fr 320px' }}>
+      <div className="shop-layout with-aside">
         <section>
           <CheckoutForm defaultEmail={session?.user?.email ?? ''} />
         </section>

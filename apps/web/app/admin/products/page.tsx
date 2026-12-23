@@ -14,34 +14,36 @@ export default async function AdminProductsPage() {
   return (
     <>
       <h1>Products</h1>
-      <div className="shop-layout" style={{ gridTemplateColumns: '1fr 340px' }}>
+      <div className="shop-layout with-aside">
         <section>
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Slug</th>
-                <th className="num">Variants</th>
-                <th className="num">From</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product) => (
-                <tr key={product.id} data-testid="admin-product-row" data-slug={product.slug}>
-                  <td>
-                    <Link href={`/admin/products/${product.id}`}>{product.title}</Link>
-                  </td>
-                  <td className="mono">{product.slug}</td>
-                  <td className="num">{product.variants.length}</td>
-                  <td className="num">{formatMoney(product.fromPriceCents)}</td>
-                  <td>
-                    <StatusSelect product={product} />
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Slug</th>
+                  <th className="num">Variants</th>
+                  <th className="num">From</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {products.map((product) => (
+                  <tr key={product.id} data-testid="admin-product-row" data-slug={product.slug}>
+                    <td>
+                      <Link href={`/admin/products/${product.id}`}>{product.title}</Link>
+                    </td>
+                    <td className="mono">{product.slug}</td>
+                    <td className="num">{product.variants.length}</td>
+                    <td className="num">{formatMoney(product.fromPriceCents)}</td>
+                    <td>
+                      <StatusSelect product={product} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
         <aside>
           <CreateProductForm categories={categories} />

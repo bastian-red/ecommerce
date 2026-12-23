@@ -29,30 +29,32 @@ export default async function OrdersPage() {
       {orders.items.length === 0 ? (
         <p className="empty">No orders yet</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Placed</th>
-              <th>Status</th>
-              <th className="num">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.items.map((order) => (
-              <tr key={order.id} data-testid="order-row">
-                <td>
-                  <Link href={`/orders/${order.id}`}>{order.number}</Link>
-                </td>
-                <td className="mono">{new Date(order.createdAt).toISOString().slice(0, 10)}</td>
-                <td>
-                  <span className={`badge ${BADGE[order.status]}`}>{order.status}</span>
-                </td>
-                <td className="num">{formatMoney(order.totalCents, order.currency)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Placed</th>
+                <th>Status</th>
+                <th className="num">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {orders.items.map((order) => (
+                <tr key={order.id} data-testid="order-row">
+                  <td>
+                    <Link href={`/orders/${order.id}`}>{order.number}</Link>
+                  </td>
+                  <td className="mono">{new Date(order.createdAt).toISOString().slice(0, 10)}</td>
+                  <td>
+                    <span className={`badge ${BADGE[order.status]}`}>{order.status}</span>
+                  </td>
+                  <td className="num">{formatMoney(order.totalCents, order.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );

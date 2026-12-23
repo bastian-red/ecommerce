@@ -51,28 +51,30 @@ export default async function AdminOverviewPage() {
       {outOfStock.length === 0 ? (
         <p className="empty">Everything is in stock</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>SKU</th>
-              <th className="num">On hand</th>
-              <th className="num">Reserved</th>
-            </tr>
-          </thead>
-          <tbody>
-            {outOfStock.map((row) => (
-              <tr key={row.variantId}>
-                <td>
-                  {row.productTitle} <span className="muted">{row.variantName}</span>
-                </td>
-                <td className="mono">{row.sku}</td>
-                <td className="num">{row.stockOnHand}</td>
-                <td className="num">{row.stockReserved}</td>
+        <div className="table-wrap" role="region" aria-label="Variants out of stock" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th className="num">On hand</th>
+                <th className="num">Reserved</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {outOfStock.map((row) => (
+                <tr key={row.variantId}>
+                  <td>
+                    {row.productTitle} <span className="muted">{row.variantName}</span>
+                  </td>
+                  <td className="mono">{row.sku}</td>
+                  <td className="num">{row.stockOnHand}</td>
+                  <td className="num">{row.stockReserved}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <div className="row" style={{ marginTop: 24 }}>

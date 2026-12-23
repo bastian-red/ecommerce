@@ -486,8 +486,14 @@ time {
   gap: var(--s-10);
   align-items: start;
 }
+/* The form or summary on the right. A class, not an inline style: an inline
+   grid-template-columns also wins over the one-column rule below. */
+.shop-layout.with-aside {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
 @media (max-width: 820px) {
-  .shop-layout {
+  .shop-layout,
+  .shop-layout.with-aside {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
   }
