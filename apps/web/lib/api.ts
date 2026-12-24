@@ -49,7 +49,7 @@ export async function publicApiFetch<T>(path: string, init: RequestInit = {}): P
 
 /**
  * Cached public call, for catalog reads that feed ISR pages. Tagged so an admin
- * edit can invalidate exactly the affected pages with `revalidateTag`, rather
+ * edit can invalidate exactly the affected pages with `updateTag`, rather
  * than waiting out a fixed window or rebuilding the whole site.
  */
 export async function cachedApiFetch<T>(

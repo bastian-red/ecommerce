@@ -4,24 +4,24 @@ import type { Category, Product } from '@shop/shared';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { adminCreateProduct, adminCreateVariant, adminUpdateProductStatus } from '../app/actions';
+import { keepFields } from '../lib/submit-form';
 
 export function CreateProductForm({ categories }: { categories: Category[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
+  function submit(formData: FormData) {
+    setError(null);
+    startTransition(async () => {
+      const result = await adminCreateProduct(formData);
+      if (result.error) setError(result.error);
+      else router.refresh();
+    });
+  }
+
   return (
-    <form
-      className="card"
-      action={(formData: FormData) => {
-        setError(null);
-        startTransition(async () => {
-          const result = await adminCreateProduct(formData);
-          if (result.error) setError(result.error);
-          else router.refresh();
-        });
-      }}
-    >
+    <form className="card" action={submit} onSubmit={keepFields(submit)}>
       <h3>New product</h3>
       <label htmlFor="title">Title</label>
       <input id="title" name="title" required data-testid="product-title-input" />
@@ -62,18 +62,17 @@ export function CreateVariantForm({ product }: { product: Product }) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
+  function submit(formData: FormData) {
+    setError(null);
+    startTransition(async () => {
+      const result = await adminCreateVariant(product.id, formData);
+      if (result.error) setError(result.error);
+      else router.refresh();
+    });
+  }
+
   return (
-    <form
-      className="card"
-      action={(formData: FormData) => {
-        setError(null);
-        startTransition(async () => {
-          const result = await adminCreateVariant(product.id, formData);
-          if (result.error) setError(result.error);
-          else router.refresh();
-        });
-      }}
-    >
+    <form className="card" action={submit} onSubmit={keepFields(submit)}>
       <h3>Add a variant to {product.title}</h3>
       <label htmlFor={`sku-${product.id}`}>SKU</label>
       <input id={`sku-${product.id}`} name="sku" required style={{ textTransform: 'uppercase' }} data-testid="variant-sku-input" />

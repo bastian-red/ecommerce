@@ -5,7 +5,7 @@ import { cachedApiFetch } from '@/lib/api';
 
 // ISR: the home page is the most-hit and least-volatile page in the store. It is
 // rebuilt at most once a minute, and immediately whenever an admin edit calls
-// revalidateTag('catalog').
+// updateTag('catalog').
 export const revalidate = 60;
 
 const EMPTY_LIST: ProductList = { items: [], total: 0, page: 1, perPage: 8, totalPages: 0 };

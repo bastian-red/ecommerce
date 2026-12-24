@@ -1,7 +1,7 @@
 'use server';
 
 import type { Cart, CheckoutError, CheckoutResult } from '@shop/shared';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ApiError, apiFetch, cartApiFetch, getCartId } from '../lib/api';
 
@@ -172,7 +172,7 @@ export async function adminChangeStock(
   }
   // A stock change moves availability on the storefront, so the cached catalog
   // pages are invalidated by tag rather than left to expire.
-  revalidateTag('catalog');
+  updateTag('catalog');
   revalidatePath('/admin/stock');
   return {};
 }
@@ -192,7 +192,7 @@ export async function adminCreateProduct(formData: FormData): Promise<ActionStat
   } catch (error) {
     return { error: error instanceof ApiError ? error.message : 'Could not create the product.' };
   }
-  revalidateTag('catalog');
+  updateTag('catalog');
   revalidatePath('/admin/products');
   return {};
 }
@@ -209,7 +209,7 @@ export async function adminUpdateProductStatus(
   } catch (error) {
     return { error: error instanceof ApiError ? error.message : 'Could not update the product.' };
   }
-  revalidateTag('catalog');
+  updateTag('catalog');
   revalidatePath('/admin/products');
   return {};
 }
@@ -232,7 +232,7 @@ export async function adminCreateVariant(
   } catch (error) {
     return { error: error instanceof ApiError ? error.message : 'Could not create the variant.' };
   }
-  revalidateTag('catalog');
+  updateTag('catalog');
   revalidatePath(`/admin/products/${productId}`);
   return {};
 }

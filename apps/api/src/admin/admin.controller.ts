@@ -17,6 +17,7 @@ import {
   adminProductInputSchema,
   adminProductUpdateSchema,
   adminVariantInputSchema,
+  adminVariantUpdateSchema,
   idSchema,
   orderListQuerySchema,
   stockChangeSchema,
@@ -24,6 +25,7 @@ import {
   type AdminProductUpdate,
   type AdminStockView,
   type AdminVariantInput,
+  type AdminVariantUpdate,
   type Order,
   type OrderList,
   type OrderListQuery,
@@ -100,8 +102,7 @@ export class AdminController {
   @Patch('variants/:id')
   updateVariant(
     @Param('id', new ZodValidationPipe(idSchema)) id: string,
-    @Body(new ZodValidationPipe(adminVariantInputSchema.partial().omit({ sku: true, stockOnHand: true })))
-    body: Partial<Pick<AdminVariantInput, 'name' | 'priceCents' | 'position'>>,
+    @Body(new ZodValidationPipe(adminVariantUpdateSchema)) body: AdminVariantUpdate,
   ): Promise<Product> {
     return this.admin.updateVariant(id, body);
   }
@@ -133,7 +134,7 @@ export class AdminController {
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
   addImage(
     @Param('id', new ZodValidationPipe(idSchema)) id: string,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Body(new ZodValidationPipe(adminImageInputSchema)) body: { alt: string; position: number },
   ): Promise<ProductImage> {
     return this.admin.addImage(id, file, body);

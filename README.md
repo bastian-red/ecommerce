@@ -108,8 +108,8 @@ it and the provider's retry is reprocessed rather than swallowed as a duplicate.
 
 ```mermaid
 flowchart LR
-    B[Browser] -->|Server Actions| W[apps/web<br/>Next.js 14]
-    W -->|HS256 service token| A[apps/api<br/>NestJS 10]
+    B[Browser] -->|Server Actions| W[apps/web<br/>Next.js 16]
+    W -->|HS256 service token| A[apps/api<br/>NestJS 11]
     G[Payment gateway<br/>Stripe or mock] -->|signed webhook| A
     W -->|redirect to pay| G
 
@@ -124,8 +124,8 @@ the session, mints a five-minute service token, and calls the API. The API holds
 every invariant.
 
 ```
-apps/web/          Next.js 14 — storefront (ISR) + admin panel
-apps/api/          NestJS 10 — catalog, cart, checkout, webhooks, admin, /health
+apps/web/          Next.js 16 — storefront (ISR) + admin panel
+apps/api/          NestJS 11 — catalog, cart, checkout, webhooks, admin, /health
 packages/config/   Shared tsconfig (CJS + decorators for Nest, ESM for web)
 packages/db/       Prisma schema, migrations, seed
 packages/shared/   Zod contracts + pure domain logic (pricing, stock maths)

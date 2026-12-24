@@ -26,11 +26,12 @@ export class MediaController {
   }
 
   // A wildcard, because keys contain slashes (products/<id>/<uuid>.webp).
-  @Get('*')
-  async serve(@Param('0') key: string, @Res() response: Response): Promise<void> {
+  // Express 5 hands them over already split.
+  @Get('*key')
+  async serve(@Param('key') segments: string[], @Res() response: Response): Promise<void> {
     let file;
     try {
-      file = await this.storage.get(key);
+      file = await this.storage.get(segments.join('/'));
     } catch (error) {
       if (error instanceof StorageValidationError) throw new NotFoundException();
       throw error;

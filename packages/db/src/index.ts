@@ -8,6 +8,9 @@ export const PG_CHECK_VIOLATION = '23514';
 export const PG_UNIQUE_VIOLATION = '23505';
 export const PG_FOREIGN_KEY_VIOLATION = '23503';
 
+/** What Prisma's own queries report instead of 23505. Raw SQL keeps the SQLSTATE. */
+export const PRISMA_UNIQUE_VIOLATION = 'P2002';
+
 /**
  * Names of the invariants declared in the _stock_invariants migration. Code that
  * catches a constraint violation matches on these rather than on a message.
@@ -58,7 +61,8 @@ export function isDuplicateSucceededPayment(err: unknown): boolean {
 }
 
 export function isUniqueViolation(err: unknown): boolean {
-  return pgError(err)?.code === PG_UNIQUE_VIOLATION;
+  const code = pgError(err)?.code;
+  return code === PG_UNIQUE_VIOLATION || code === PRISMA_UNIQUE_VIOLATION;
 }
 
 let client: PrismaClient | undefined;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, addFirstVariantToCart, fillCheckout, signIn } from './helpers';
+import { ADMIN, API_BASE_URL, addFirstVariantToCart, fillCheckout, signIn } from './helpers';
 
 /**
  * The operator's side: the admin panel has to actually run the shop, and its
@@ -86,6 +86,50 @@ test.describe('admin', () => {
     await expect(ledgerRow).toContainText('VASE-SM');
     await expect(ledgerRow).toContainText('+5');
     await expect(ledgerRow).toContainText('e2e restock');
+  });
+
+  test('a stock change shows on a product page that was already cached', async ({ page }) => {
+    // Loaded first, so the page and its data are in the cache when the stock moves.
+    await page.goto('/products/bud-vase');
+    const stock = page.getByTestId('variant-stock').first();
+    await expect(stock).toHaveText(/\d+ left/);
+    const before = parseInt((await stock.textContent())!, 10);
+
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto('/admin/stock');
+    const row = page.locator('[data-testid="stock-row"]', { hasText: 'Bud Vase' }).first();
+    await row.getByLabel('Quantity').fill('3');
+    await row.getByLabel('Reason').fill('e2e cache');
+    await row.getByRole('button', { name: 'Restock' }).click();
+    await expect(row.getByLabel('Reason')).toHaveValue('');
+
+    // The first load after the change, with no reload to let a stale copy refresh.
+    await page.goto('/products/bud-vase');
+    expect(await stock.textContent()).toBe(`${before + 3} left`);
+  });
+
+  test('changing the status of a product keeps the rest of it', async ({ page, request }) => {
+    const read = async () =>
+      (await request.get(`${API_BASE_URL}/products/serving-bowl`)).json() as Promise<{
+        description: string;
+        category: { slug: string } | null;
+      }>;
+    const before = await read();
+    expect(before.description).not.toBe('');
+
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto('/admin/products');
+    const status = page.getByTestId('status-serving-bowl');
+    await status.selectOption('ARCHIVED');
+    await expect(status).toBeEnabled();
+    await expect(status).toHaveValue('ARCHIVED');
+    await status.selectOption('ACTIVE');
+    await expect(status).toBeEnabled();
+    await expect(status).toHaveValue('ACTIVE');
+
+    const after = await read();
+    expect(after.description).toBe(before.description);
+    expect(after.category).toEqual(before.category);
   });
 
   test('refuses a correction that would strand reserved stock', async ({ page, browser }) => {

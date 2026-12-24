@@ -12,12 +12,19 @@ import type {
   AdminProductUpdate,
   AdminStockView,
   AdminVariantInput,
+  AdminVariantUpdate,
   Product,
   ProductImage,
   StockChange,
   StockLedgerEntry,
 } from '@shop/shared';
-import { buildStorageKey, createStorage, validateUpload, type StorageDriver } from '@shop/storage';
+import {
+  StorageValidationError,
+  buildStorageKey,
+  createStorage,
+  validateUpload,
+  type StorageDriver,
+} from '@shop/storage';
 import { CatalogService } from '../catalog/catalog.service';
 import { CONFIG, type AppConfig } from '../config/config';
 import { InventoryService } from '../inventory/inventory.service';
@@ -143,7 +150,7 @@ export class AdminService {
 
   async updateVariant(
     variantId: string,
-    input: Partial<Pick<AdminVariantInput, 'name' | 'priceCents' | 'position'>>,
+    input: AdminVariantUpdate,
   ): Promise<Product> {
     // stockOnHand is intentionally not updatable here. Stock only ever moves
     // through InventoryService, so every change leaves a ledger row.
@@ -258,13 +265,20 @@ export class AdminService {
    */
   async addImage(
     productId: string,
-    file: { buffer: Buffer; mimetype: string; size: number },
+    file: { buffer: Buffer; mimetype: string; size: number } | undefined,
     input: AdminImageInput,
   ): Promise<ProductImage> {
     const product = await this.prisma.product.findUnique({ where: { id: productId } });
     if (!product) throw new NotFoundException('Product not found');
 
-    validateUpload({ body: file.buffer, contentType: file.mimetype, size: file.size });
+    if (!file) throw new BadRequestException('Attach an image in the "file" field');
+    try {
+      validateUpload({ body: file.buffer, contentType: file.mimetype, size: file.size });
+    } catch (error) {
+      // Its messages are written for the person uploading.
+      if (error instanceof StorageValidationError) throw new BadRequestException(error.message);
+      throw error;
+    }
     const key = buildStorageKey(productId, file.mimetype);
     await this.storage.put({ key, body: file.buffer, contentType: file.mimetype });
 

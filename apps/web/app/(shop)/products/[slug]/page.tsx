@@ -7,11 +7,6 @@ import { ApiError, cachedApiFetch } from '@/lib/api';
 // ISR again, tagged so an admin edit invalidates exactly this page's data.
 export const revalidate = 60;
 
-// Route props are typed as Promises throughout this app. That is the Next 15
-// signature, and it is already correct on the pinned 14.2: `await` on a
-// non-thenable returns it unchanged, so the code runs identically on both and
-// does not need rewriting at the next major.
-
 async function loadProduct(slug: string): Promise<Product | null> {
   try {
     return await cachedApiFetch<Product>(`/products/${slug}`, ['catalog', `product:${slug}`]);

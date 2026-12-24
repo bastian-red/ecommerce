@@ -345,7 +345,8 @@ export type OrderList = z.infer<typeof orderListSchema>;
 
 // ---- Admin ----
 
-export const adminVariantInputSchema = z.object({
+/** No defaults in the `Fields` objects: zod 4 fills them in even under `.partial()`. */
+const adminVariantFields = z.object({
   sku: z
     .string()
     .min(1)
@@ -354,21 +355,38 @@ export const adminVariantInputSchema = z.object({
   name: z.string().min(1).max(120),
   priceCents: centsSchema,
   /** Initial physical stock. Later changes go through the stock endpoints. */
-  stockOnHand: z.number().int().min(0).max(1_000_000).default(0),
-  position: z.number().int().min(0).max(999).default(0),
+  stockOnHand: z.number().int().min(0).max(1_000_000),
+  position: z.number().int().min(0).max(999),
+});
+
+export const adminVariantInputSchema = adminVariantFields.extend({
+  stockOnHand: adminVariantFields.shape.stockOnHand.default(0),
+  position: adminVariantFields.shape.position.default(0),
 });
 export type AdminVariantInput = z.infer<typeof adminVariantInputSchema>;
 
-export const adminProductInputSchema = z.object({
+/** A partial edit. A field left out stays out, so it keeps its stored value. */
+export const adminVariantUpdateSchema = adminVariantFields
+  .omit({ sku: true, stockOnHand: true })
+  .partial();
+export type AdminVariantUpdate = z.infer<typeof adminVariantUpdateSchema>;
+
+const adminProductFields = z.object({
   slug: slugSchema,
   title: z.string().min(1).max(200),
-  description: z.string().max(5_000).default(''),
-  status: productStatusSchema.default('DRAFT'),
-  categoryId: idSchema.nullable().default(null),
+  description: z.string().max(5_000),
+  status: productStatusSchema,
+  categoryId: idSchema.nullable(),
+});
+
+export const adminProductInputSchema = adminProductFields.extend({
+  description: adminProductFields.shape.description.default(''),
+  status: adminProductFields.shape.status.default('DRAFT'),
+  categoryId: adminProductFields.shape.categoryId.default(null),
 });
 export type AdminProductInput = z.infer<typeof adminProductInputSchema>;
 
-export const adminProductUpdateSchema = adminProductInputSchema.partial();
+export const adminProductUpdateSchema = adminProductFields.partial();
 export type AdminProductUpdate = z.infer<typeof adminProductUpdateSchema>;
 
 /**

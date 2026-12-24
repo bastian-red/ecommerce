@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adminProductUpdateSchema,
+  adminVariantUpdateSchema,
   ORDER_STATUS_TRANSITIONS,
   addressSchema,
   adminVariantInputSchema,
@@ -186,5 +188,17 @@ describe('stockChangeSchema', () => {
 
   it('rejects a fractional quantity', () => {
     expect(stockChangeSchema.safeParse({ kind: 'RESTOCK', quantity: 1.5 }).success).toBe(false);
+  });
+});
+
+describe('partial edits', () => {
+  // A default filled in here would be written over the stored value: archiving a
+  // product would wipe its description and category.
+  it('leaves out what a product edit did not mention', () => {
+    expect(adminProductUpdateSchema.parse({ status: 'ARCHIVED' })).toEqual({ status: 'ARCHIVED' });
+  });
+
+  it('leaves out what a variant edit did not mention', () => {
+    expect(adminVariantUpdateSchema.parse({ priceCents: 900 })).toEqual({ priceCents: 900 });
   });
 });

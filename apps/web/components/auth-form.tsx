@@ -2,8 +2,9 @@
 
 import { scorePassword } from '@shop/shared';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useMemo, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { keepFields } from '../lib/submit-form';
 import type { AuthState } from '../app/auth-actions';
 
 function SubmitButton({ label }: { label: string }) {
@@ -47,7 +48,7 @@ export function AuthForm({
   action: (state: AuthState | undefined, formData: FormData) => Promise<AuthState>;
   next?: string;
 }) {
-  const [state, formAction] = useFormState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [password, setPassword] = useState('');
   const [renderedAt] = useState(() => Date.now());
   const isSignup = mode === 'signup';
@@ -56,7 +57,7 @@ export function AuthForm({
     <div className="auth-wrap">
       <div className="card">
         <h2 className="center">{isSignup ? 'Create your account' : 'Welcome back'}</h2>
-        <form action={formAction}>
+        <form action={formAction} onSubmit={keepFields(formAction)}>
           {next && <input type="hidden" name="next" value={next} />}
           {isSignup && (
             <>

@@ -3,6 +3,7 @@
 import type { CheckoutError } from '@shop/shared';
 import { useState, useTransition } from 'react';
 import { startCheckout } from '../app/actions';
+import { keepFields } from '../lib/submit-form';
 
 /**
  * The checkout form.
@@ -32,7 +33,7 @@ export function CheckoutForm({ defaultEmail }: { defaultEmail: string }) {
   }
 
   return (
-    <form action={submit}>
+    <form action={submit} onSubmit={keepFields(submit)}>
       <label htmlFor="email">Email</label>
       <input
         id="email"
