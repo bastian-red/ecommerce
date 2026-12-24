@@ -10,14 +10,20 @@
  * instead of duplicating the catalog. Stock is set absolutely rather than
  * incremented, so a re-seed also resets a database an E2E run drained.
  */
-import { PrismaClient, ProductStatus } from '../generated/client';
+import './load-env';
 import { randomBytes, scryptSync } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createStorage, storageConfigFromEnv, validateUpload, type StorageDriver } from '@shop/storage';
+import {
+  createStorage,
+  storageConfigFromEnv,
+  validateUpload,
+  type StorageDriver,
+} from '@shop/storage';
+import { ProductStatus, getPrisma } from '../src';
 import { CATEGORIES, PRODUCTS, SEED_IMAGE_DIR, seedImageKey, type SeedProduct } from './seed-data';
 
-const prisma = new PrismaClient();
+const prisma = getPrisma();
 
 // Mirror of the hash format used by the web auth layer (apps/web/lib/password.ts).
 function hashPassword(password: string): string {
@@ -139,7 +145,9 @@ async function main() {
     where: { slug: { notIn: CATEGORIES.map((category) => category.slug) } },
   });
   if (staleCategories.count > 0) {
-    console.log(`Pruned ${staleCategories.count} stale categor${staleCategories.count === 1 ? "y" : "ies"}.`);
+    console.log(
+      `Pruned ${staleCategories.count} stale categor${staleCategories.count === 1 ? 'y' : 'ies'}.`,
+    );
   }
 
   const storage = createStorage(storageConfigFromEnv());

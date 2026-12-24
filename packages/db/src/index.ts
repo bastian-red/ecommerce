@@ -1,39 +1,64 @@
-import { PrismaClient } from '../generated/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from './generated/client';
 
-export * from '../generated/client';
-export { PrismaClient };
+export * from './generated/client';
+
+/** How long a query waits for a free connection, or for Postgres to answer at all. */
+const CONNECTION_TIMEOUT_MS = 10_000;
+
+/**
+ * What every PrismaClient in this repo is constructed with.
+ *
+ * The `pg` driver ignores `schema` and `connection_limit` in the URL, which Prisma's
+ * own engine used to read, and waits for a connection forever by default.
+ *
+ * Behind a transaction-mode pooler set `connection_limit=1` on serverless hosts, or
+ * a burst of instances exhausts it. The driver keeps no prepared statements, so
+ * `pgbouncer=true` is no longer needed.
+ */
+export function prismaOptions(url = process.env.DATABASE_URL): { adapter: PrismaPg } {
+  if (!url) throw new Error('DATABASE_URL is not set');
+  const params = new URL(url).searchParams;
+  const limit = Number(params.get('connection_limit'));
+  return {
+    adapter: new PrismaPg(
+      {
+        connectionString: url,
+        connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+        ...(limit > 0 && { max: limit }),
+      },
+      { schema: params.get('schema') ?? undefined },
+    ),
+  };
+}
 
 /** Postgres SQLSTATEs we branch on. */
 export const PG_CHECK_VIOLATION = '23514';
 export const PG_UNIQUE_VIOLATION = '23505';
 export const PG_FOREIGN_KEY_VIOLATION = '23503';
 
-/** What Prisma's own queries report instead of 23505. Raw SQL keeps the SQLSTATE. */
-export const PRISMA_UNIQUE_VIOLATION = 'P2002';
-
 /**
  * Names of the invariants declared in the _stock_invariants migration. Code that
- * catches a constraint violation matches on these rather than on a message.
+ * catches a constraint violation looks for these, not for the wording around them.
  */
 export const VARIANT_STOCK_CONSTRAINT = 'variant_stock_non_negative';
 export const ONE_SUCCEEDED_PAYMENT_INDEX = 'payments_one_succeeded_per_order';
 
-interface PgError {
-  code?: string;
-  meta?: { constraint?: unknown; target?: unknown };
-}
-
-function pgError(err: unknown): PgError | null {
-  return typeof err === 'object' && err !== null ? (err as PgError) : null;
-}
-
-function constraintName(err: PgError): string {
-  const c = err.meta?.constraint;
-  if (typeof c === 'string') return c;
-  const t = err.meta?.target;
-  if (typeof t === 'string') return t;
-  if (Array.isArray(t)) return t.join(',');
-  return '';
+/**
+ * The Postgres error behind a Prisma one. Prisma reports its own code (P2002, P2010)
+ * and keeps the driver's under `meta`. A bare `pg` error is read as it is.
+ */
+function pgError(err: unknown): { code?: string; message: string } {
+  const e = err as {
+    code?: string;
+    message?: string;
+    meta?: { driverAdapterError?: { cause?: { originalCode?: string; originalMessage?: string } } };
+  } | null;
+  const cause = e?.meta?.driverAdapterError?.cause;
+  return {
+    code: cause?.originalCode ?? e?.code,
+    message: cause?.originalMessage ?? e?.message ?? '',
+  };
 }
 
 /**
@@ -45,9 +70,7 @@ function constraintName(err: PgError): string {
  */
 export function isStockInvariantViolation(err: unknown): boolean {
   const e = pgError(err);
-  if (!e || e.code !== PG_CHECK_VIOLATION) return false;
-  const name = constraintName(e);
-  return name === '' || name.includes(VARIANT_STOCK_CONSTRAINT);
+  return e.code === PG_CHECK_VIOLATION && e.message.includes(VARIANT_STOCK_CONSTRAINT);
 }
 
 /**
@@ -56,13 +79,11 @@ export function isStockInvariantViolation(err: unknown): boolean {
  */
 export function isDuplicateSucceededPayment(err: unknown): boolean {
   const e = pgError(err);
-  if (!e || e.code !== PG_UNIQUE_VIOLATION) return false;
-  return constraintName(e).includes(ONE_SUCCEEDED_PAYMENT_INDEX);
+  return e.code === PG_UNIQUE_VIOLATION && e.message.includes(ONE_SUCCEEDED_PAYMENT_INDEX);
 }
 
 export function isUniqueViolation(err: unknown): boolean {
-  const code = pgError(err)?.code;
-  return code === PG_UNIQUE_VIOLATION || code === PRISMA_UNIQUE_VIOLATION;
+  return pgError(err).code === PG_UNIQUE_VIOLATION;
 }
 
 let client: PrismaClient | undefined;
@@ -72,6 +93,6 @@ let client: PrismaClient | undefined;
  * otherwise open a new pool per module instance and exhaust Postgres.
  */
 export function getPrisma(): PrismaClient {
-  if (!client) client = new PrismaClient();
+  if (!client) client = new PrismaClient(prismaOptions());
   return client;
 }

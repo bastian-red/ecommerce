@@ -1,3 +1,4 @@
+import { isStockInvariantViolation } from '@shop/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   addToCart,
@@ -175,9 +176,9 @@ describe('the database refuses an oversell even when asked directly', () => {
     // This bypasses InventoryService entirely. The CHECK constraint is the layer
     // that does not depend on application code being correct, and this is what
     // proves it is doing its job.
-    await expect(
-      prisma.$executeRaw`UPDATE "product_variants" SET "stock_reserved" = 3 WHERE "id" = ${variant.variantId}`,
-    ).rejects.toThrow(/variant_stock_non_negative/);
+    const write = prisma.$executeRaw`UPDATE "product_variants" SET "stock_reserved" = 3 WHERE "id" = ${variant.variantId}`;
+    await expect(write).rejects.toThrow(/variant_stock_non_negative/);
+    expect(await write.catch(isStockInvariantViolation)).toBe(true);
 
     expect((await stockOf(variant.variantId)).reserved).toBe(0);
   });

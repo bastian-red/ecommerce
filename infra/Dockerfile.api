@@ -2,7 +2,7 @@
 FROM node:24-slim AS base
 ENV PNPM_HOME="/pnpm" PATH="/pnpm:$PATH" COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
-# OpenSSL is required by Prisma's query engine.
+# OpenSSL is required by the engine behind `prisma migrate deploy`.
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
@@ -21,10 +21,11 @@ RUN pnpm --filter @shop/api --prod deploy /prod/api
 
 FROM base AS runner
 ENV NODE_ENV=production
-# Prisma's generated client lives in the store and is copied by `deploy`, but the
-# schema is needed at runtime for `migrate deploy` in the release step.
+# The generated client is compiled into @shop/db and copied by `deploy`. The schema
+# and its config are needed at runtime for `migrate deploy` in the release step.
 COPY --from=build /prod/api /app
 COPY --from=build /app/packages/db/prisma /app/prisma
+COPY --from=build /app/packages/db/prisma.config.ts /app/prisma.config.ts
 WORKDIR /app
 EXPOSE 4000
 CMD ["node", "dist/main.js"]

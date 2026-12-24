@@ -1,4 +1,4 @@
-import { PrismaClient } from '@shop/db';
+import { getPrisma } from '@shop/db';
 import { buildMockWebhookRequest, SIGNATURE_HEADER, type MockEvent } from '@shop/payments/mock';
 import { randomUUID } from 'node:crypto';
 
@@ -15,7 +15,7 @@ import { randomUUID } from 'node:crypto';
 export const API_BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:4000';
 export const MOCK_SECRET = process.env.MOCK_WEBHOOK_SECRET ?? 'mock-webhook-secret-at-least-32-chars';
 
-export const prisma = new PrismaClient();
+export const prisma = getPrisma();
 
 /** A cart id matching the pattern the API enforces. */
 export function newCartId(): string {

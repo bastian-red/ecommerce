@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma, isStockInvariantViolation } from '@shop/db';
+import { isStockInvariantViolation } from '@shop/db';
 import { movementDeltas, type StockMovement } from '@shop/shared';
 import type { PrismaTx } from '../prisma/prisma.service';
 
@@ -231,6 +231,6 @@ export class InventoryService {
       );
       return true;
     }
-    return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2010';
+    return false;
   }
 }

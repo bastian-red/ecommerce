@@ -8,10 +8,12 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertSafeKey, buildStorageKey, validateUpload } from '@shop/storage';
 import { describe, expect, it } from 'vitest';
-import { ProductStatus } from '../generated/client';
+import { ProductStatus } from '../src/generated/enums';
 import { CATEGORIES, PRODUCTS, SEED_IMAGE_DIR, seedImageKey } from './seed-data';
 
-const active = PRODUCTS.filter((product) => (product.status ?? ProductStatus.ACTIVE) === ProductStatus.ACTIVE);
+const active = PRODUCTS.filter(
+  (product) => (product.status ?? ProductStatus.ACTIVE) === ProductStatus.ACTIVE,
+);
 const credits = readFileSync(join(SEED_IMAGE_DIR, 'CREDITS.md'), 'utf8');
 
 describe('seed photos', () => {
@@ -27,7 +29,9 @@ describe('seed photos', () => {
     (_slug, product) => {
       const path = join(SEED_IMAGE_DIR, product.image!.file);
       const body = readFileSync(path);
-      expect(() => validateUpload({ contentType: 'image/webp', size: body.length, body })).not.toThrow();
+      expect(() =>
+        validateUpload({ contentType: 'image/webp', size: body.length, body }),
+      ).not.toThrow();
       // Small enough that seven of them do not bloat the repo or the first paint.
       expect(statSync(path).size).toBeLessThan(150 * 1024);
       expect(product.image!.alt.trim().length).toBeGreaterThan(10);
@@ -75,7 +79,11 @@ describe('seed photos', () => {
 
 describe('seed catalog', () => {
   it('is a ceramics studio in exactly three categories', () => {
-    expect(CATEGORIES.map((category) => category.slug).sort()).toEqual(['drinkware', 'objects', 'tableware']);
+    expect(CATEGORIES.map((category) => category.slug).sort()).toEqual([
+      'drinkware',
+      'objects',
+      'tableware',
+    ]);
   });
 
   it('files every product under a seeded category', () => {

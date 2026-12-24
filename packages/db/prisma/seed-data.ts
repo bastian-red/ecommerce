@@ -3,7 +3,7 @@
  * without connecting to a database or writing a file.
  */
 import { join } from 'node:path';
-import { ProductStatus } from '../generated/client';
+import { ProductStatus } from '../src/generated/enums';
 
 /** Where the seed's product photos live. */
 export const SEED_IMAGE_DIR = join(__dirname, 'seed-images');
@@ -52,7 +52,10 @@ export const CATEGORIES: Array<{ slug: string; name: string }> = [
 export const PRODUCTS: SeedProduct[] = [
   {
     slug: 'kiln-mug',
-    image: { file: 'kiln-mug.webp', alt: 'An ash-white glazed stoneware mug on a wooden table against a pale wall' },
+    image: {
+      file: 'kiln-mug.webp',
+      alt: 'An ash-white glazed stoneware mug on a wooden table against a pale wall',
+    },
     title: 'Kiln Mug',
     description:
       'Wheel-thrown stoneware mug, 350 ml, with a pulled handle and a thumb rest. Glazed inside ' +
@@ -78,7 +81,10 @@ export const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'pouring-jug',
-    image: { file: 'pouring-jug.webp', alt: 'A rustic ash-white stoneware jug with a pinched spout and a loop handle' },
+    image: {
+      file: 'pouring-jug.webp',
+      alt: 'A rustic ash-white stoneware jug with a pinched spout and a loop handle',
+    },
     title: 'Pouring Jug',
     description:
       'A 600 ml jug for milk, water or a few stems, its spout pinched by hand so it pours without ' +
@@ -107,7 +113,10 @@ export const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'serving-bowl',
-    image: { file: 'serving-bowl.webp', alt: 'A deep white speckled stoneware serving bowl on a pale grey surface' },
+    image: {
+      file: 'serving-bowl.webp',
+      alt: 'A deep white speckled stoneware serving bowl on a pale grey surface',
+    },
     title: 'Serving Bowl',
     description:
       'A 26 cm bowl for salads and pasta, thrown thick enough to keep warm food warm. The clay ' +
@@ -120,7 +129,10 @@ export const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'bud-vase',
-    image: { file: 'bud-vase.webp', alt: 'A small round matte white bud vase with a narrow neck on a grey ground' },
+    image: {
+      file: 'bud-vase.webp',
+      alt: 'A small round matte white bud vase with a narrow neck on a grey ground',
+    },
     title: 'Bud Vase',
     description:
       'A 12 cm vase for a single stem. Unglazed and matte outside, glazed inside so it holds water.',
@@ -129,7 +141,10 @@ export const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'tall-vase',
-    image: { file: 'tall-vase.webp', alt: 'A tall bottle vase in a deep oxblood glaze, its lip fading to pale, on white' },
+    image: {
+      file: 'tall-vase.webp',
+      alt: 'A tall bottle vase in a deep oxblood glaze, its lip fading to pale, on white',
+    },
     title: 'Tall Vase',
     description:
       'A 30 cm bottle vase dipped in our oxblood glaze, which breaks pale where it runs thin at the ' +
@@ -142,7 +157,8 @@ export const PRODUCTS: SeedProduct[] = [
     // test asserts exactly that.
     slug: 'teapot',
     title: 'Teapot',
-    description: 'Next kiln batch. Present in the database so draft filtering has something to hide.',
+    description:
+      'Next kiln batch. Present in the database so draft filtering has something to hide.',
     category: 'objects',
     status: ProductStatus.DRAFT,
     variants: [{ sku: 'POT-1', name: 'Stoneware', priceCents: 14900, stockOnHand: 0 }],

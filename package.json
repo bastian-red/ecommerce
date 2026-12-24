@@ -38,7 +38,9 @@
   },
   "pnpm": {
     "overrides": {
-      "@nestjs/cli>glob": "^14.0.6"
+      "@nestjs/cli>glob": "^14.0.6",
+      "@prisma/config>effect": "^3.22.1",
+      "prisma>mysql2": "^3.26.1"
     }
   }
 }

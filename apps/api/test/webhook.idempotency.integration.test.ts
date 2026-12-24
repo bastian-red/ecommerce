@@ -1,3 +1,4 @@
+import { isDuplicateSucceededPayment } from '@shop/db';
 import { buildMockWebhookRequest, SIGNATURE_HEADER } from '@shop/payments/mock';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -285,7 +286,7 @@ describe('the database refuses a second successful payment', () => {
     });
 
     await expect(second).rejects.toMatchObject({ code: 'P2002' });
-    await expect(second).rejects.toThrow(/order_id/);
+    expect(await second.catch(isDuplicateSucceededPayment)).toBe(true);
 
     // A second PENDING payment is fine: a customer retrying checkout creates a
     // new session, and the index only forbids a second *successful* one.
