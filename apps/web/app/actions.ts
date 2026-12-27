@@ -1,6 +1,12 @@
 'use server';
 
-import type { Cart, CheckoutError, CheckoutResult } from '@shop/shared';
+import {
+  parseMoney,
+  type Cart,
+  type CheckoutError,
+  type CheckoutResult,
+  type Product,
+} from '@shop/shared';
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ApiError, apiFetch, cartApiFetch, getCartId } from '../lib/api';
@@ -150,9 +156,12 @@ export async function adminFulfillOrder(orderId: string): Promise<ActionState> {
   try {
     await apiFetch(`/admin/orders/${orderId}/fulfill`, { method: 'POST' });
   } catch (error) {
-    return { error: error instanceof ApiError ? error.message : 'Could not fulfil that order.' };
+    return {
+      error: error instanceof ApiError ? error.message : 'Could not mark that order as shipped.',
+    };
   }
   revalidatePath('/admin/orders');
+  revalidatePath('/admin');
   return {};
 }
 
@@ -177,9 +186,12 @@ export async function adminChangeStock(
   return {};
 }
 
-export async function adminCreateProduct(formData: FormData): Promise<ActionState> {
+export async function adminCreateProduct(
+  formData: FormData,
+): Promise<ActionState & { created?: { id: string; title: string } }> {
+  let product: Product;
   try {
-    await apiFetch('/admin/products', {
+    product = await apiFetch<Product>('/admin/products', {
       method: 'POST',
       body: JSON.stringify({
         slug: String(formData.get('slug') ?? ''),
@@ -194,7 +206,7 @@ export async function adminCreateProduct(formData: FormData): Promise<ActionStat
   }
   updateTag('catalog');
   revalidatePath('/admin/products');
-  return {};
+  return { created: { id: product.id, title: product.title } };
 }
 
 export async function adminUpdateProductStatus(
@@ -218,13 +230,17 @@ export async function adminCreateVariant(
   productId: string,
   formData: FormData,
 ): Promise<ActionState> {
+  const priceCents = parseMoney(String(formData.get('price') ?? ''));
+  if (priceCents === null) return { error: 'Write the price as an amount, like 42 or 42.50.' };
   try {
     await apiFetch(`/admin/products/${productId}/variants`, {
       method: 'POST',
       body: JSON.stringify({
-        sku: String(formData.get('sku') ?? '').toUpperCase(),
+        sku: String(formData.get('sku') ?? '')
+          .trim()
+          .toUpperCase(),
         name: String(formData.get('name') ?? ''),
-        priceCents: Number(formData.get('priceCents') ?? 0),
+        priceCents,
         stockOnHand: Number(formData.get('stockOnHand') ?? 0),
         position: Number(formData.get('position') ?? 0),
       }),

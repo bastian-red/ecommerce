@@ -49,7 +49,7 @@ test.describe('admin', () => {
     const sku = `E2E-${Date.now()}`;
     await page.getByTestId('variant-sku-input').fill(sku);
     await page.getByTestId('variant-name-input').fill('Standard');
-    await page.getByTestId('variant-price-input').fill('4200');
+    await page.getByTestId('variant-price-input').fill('42');
     await page.getByTestId('variant-stock-input').fill('7');
     await page.getByTestId('create-variant').click();
 

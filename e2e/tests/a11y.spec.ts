@@ -58,6 +58,7 @@ const SHOP_ROUTES: RouteCase[] = [
   { name: 'empty cart', path: '/cart' },
   { name: 'login', path: '/login' },
   { name: 'signup', path: '/signup' },
+  { name: 'not found', path: '/no-such-page' },
 ];
 
 /** Storefront routes that need something in the cart first. */

@@ -4,6 +4,7 @@ import { CreateProductForm, StatusSelect } from '../../../components/product-adm
 import { apiFetch, publicApiFetch } from '../../../lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Products' };
 
 export default async function AdminProductsPage() {
   const [products, categories] = await Promise.all([
@@ -16,8 +17,8 @@ export default async function AdminProductsPage() {
       <h1>Products</h1>
       <div className="shop-layout with-aside">
         <section>
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap" role="region" aria-label="Products" tabIndex={0}>
+            <table className="stack-table">
               <thead>
                 <tr>
                   <th>Title</th>
@@ -33,10 +34,16 @@ export default async function AdminProductsPage() {
                     <td>
                       <Link href={`/admin/products/${product.id}`}>{product.title}</Link>
                     </td>
-                    <td className="mono">{product.slug}</td>
-                    <td className="num">{product.variants.length}</td>
-                    <td className="num">{formatMoney(product.fromPriceCents)}</td>
-                    <td>
+                    <td className="mono" data-label="Slug">
+                      {product.slug}
+                    </td>
+                    <td className="num" data-label="Variants">
+                      {product.variants.length}
+                    </td>
+                    <td className="num" data-label="From">
+                      {product.variants.length > 0 ? formatMoney(product.fromPriceCents) : '-'}
+                    </td>
+                    <td data-label="Status">
                       <StatusSelect product={product} />
                     </td>
                   </tr>

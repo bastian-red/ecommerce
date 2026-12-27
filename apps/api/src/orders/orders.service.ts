@@ -1,6 +1,6 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@shop/db';
-import type { Order, OrderList, OrderListQuery, Role } from '@shop/shared';
+import type { AdminSummary, Order, OrderList, OrderListQuery, Role } from '@shop/shared';
 import { CONFIG, type AppConfig } from '../config/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { verifyOrderAccessToken } from './order-access-token';
@@ -72,6 +72,18 @@ export class OrdersService {
       ...(query.email ? { email: query.email.toLowerCase() } : {}),
     };
     return this.paginate(where, query);
+  }
+
+  /** What the overview shows. Counted in the database: a page of orders is not all of them. */
+  async summary(): Promise<AdminSummary> {
+    const [awaitingFulfilment, revenue] = await this.prisma.$transaction([
+      this.prisma.order.count({ where: { status: 'PAID' } }),
+      this.prisma.order.aggregate({
+        where: { status: { in: ['PAID', 'FULFILLED'] } },
+        _sum: { totalCents: true },
+      }),
+    ]);
+    return { awaitingFulfilment, revenueCents: revenue._sum.totalCents ?? 0 };
   }
 
   /**

@@ -1,19 +1,16 @@
-import { formatMoney, type AdminStockView, type OrderList } from '@shop/shared';
+import { formatMoney, type AdminStockView, type AdminSummary } from '@shop/shared';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Overview' };
 
 export default async function AdminOverviewPage() {
-  const [orders, stock] = await Promise.all([
-    apiFetch<OrderList>('/admin/orders?perPage=100'),
+  const [summary, stock] = await Promise.all([
+    apiFetch<AdminSummary>('/admin/summary'),
     apiFetch<AdminStockView[]>('/admin/stock'),
   ]);
 
-  const paid = orders.items.filter((order) => order.status === 'PAID');
-  const revenueCents = orders.items
-    .filter((order) => order.status === 'PAID' || order.status === 'FULFILLED')
-    .reduce((sum, order) => sum + order.totalCents, 0);
   // "Held" is stock promised to PENDING orders. It is the number that explains
   // why available is lower than on-hand, and the first thing to look at when a
   // customer reports an item as unavailable that the shelf says is in stock.
@@ -26,16 +23,16 @@ export default async function AdminOverviewPage() {
 
       {/* A description list, not four cards with headings in them. These are
           label/value pairs, which is what <dl> is for, and it means a screen
-          reader reads "Awaiting fulfilment, 3" instead of announcing four
+          reader reads "Paid, to be shipped, 3" instead of announcing four
           same-level headings with orphaned numbers under them. */}
       <dl className="stats">
         <div className="stat">
-          <dt>Awaiting fulfilment</dt>
-          <dd data-testid="stat-awaiting">{paid.length}</dd>
+          <dt>Paid, to be shipped</dt>
+          <dd data-testid="stat-awaiting">{summary.awaitingFulfilment}</dd>
         </div>
         <div className="stat">
-          <dt>Revenue (paid + fulfilled)</dt>
-          <dd data-testid="stat-revenue">{formatMoney(revenueCents)}</dd>
+          <dt>Revenue (paid + shipped)</dt>
+          <dd data-testid="stat-revenue">{formatMoney(summary.revenueCents)}</dd>
         </div>
         <div className="stat">
           <dt>Units held by open orders</dt>
@@ -47,7 +44,17 @@ export default async function AdminOverviewPage() {
         </div>
       </dl>
 
-      <h2>Needs attention</h2>
+      {summary.awaitingFulfilment > 0 && (
+        <p className="notice" data-testid="to-ship">
+          <Link href="/admin/orders?status=PAID">
+            {summary.awaitingFulfilment === 1
+              ? '1 paid order is waiting to be shipped'
+              : `${summary.awaitingFulfilment} paid orders are waiting to be shipped`}
+          </Link>
+        </p>
+      )}
+
+      <h2>Out of stock</h2>
       {outOfStock.length === 0 ? (
         <p className="empty">Everything is in stock</p>
       ) : (
@@ -67,7 +74,9 @@ export default async function AdminOverviewPage() {
                   <td>
                     {row.productTitle} <span className="muted">{row.variantName}</span>
                   </td>
-                  <td className="mono">{row.sku}</td>
+                  <td className="mono">
+                    <Link href={`/admin/ledger?variantId=${row.variantId}`}>{row.sku}</Link>
+                  </td>
                   <td className="num">{row.stockOnHand}</td>
                   <td className="num">{row.stockReserved}</td>
                 </tr>
@@ -78,7 +87,7 @@ export default async function AdminOverviewPage() {
       )}
 
       <div className="row" style={{ marginTop: 24 }}>
-        <Link href="/admin/stock" className="btn btn-primary">
+        <Link href="/admin/stock" className="btn">
           Manage stock
         </Link>
       </div>

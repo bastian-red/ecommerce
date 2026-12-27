@@ -10,11 +10,19 @@ import { z } from 'zod';
 import { passwordSchema } from '../auth/password-strength';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../cart/pricing';
 
+/** Trimmed before it is measured, so a name made only of spaces counts as empty. */
+const requiredText = (max: number, message: string) => z.string().trim().min(1, message).max(max);
+
+const emailSchema = z.string().email('Enter a valid email address').max(254);
+
 export const slugSchema = z
   .string()
-  .min(1)
+  .min(1, 'Enter a slug')
   .max(80)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be kebab-case');
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'A slug uses lowercase letters, numbers and single dashes, like kiln-mug',
+  );
 
 /** cuid v1, which is what Prisma's `@default(cuid())` emits. */
 export const idSchema = z.string().min(1).max(64);
@@ -76,9 +84,9 @@ export function isTerminalOrderStatus(status: OrderStatus): boolean {
 // ---- Auth ----
 
 export const signupSchema = z.object({
-  email: z.string().email().max(254),
+  email: emailSchema,
   password: passwordSchema,
-  name: z.string().min(1).max(120),
+  name: requiredText(120, 'Enter your name'),
 });
 export type SignupInput = z.infer<typeof signupSchema>;
 
@@ -236,17 +244,20 @@ export type Cart = z.infer<typeof cartSchema>;
 // ---- Checkout ----
 
 export const addressSchema = z.object({
-  name: z.string().min(1).max(120),
-  line1: z.string().min(1).max(200),
-  city: z.string().min(1).max(120),
-  postalCode: z.string().min(1).max(24),
+  name: requiredText(120, 'Enter the full name for the delivery'),
+  line1: requiredText(200, 'Enter the delivery address'),
+  city: requiredText(120, 'Enter the city'),
+  postalCode: requiredText(24, 'Enter the postal code'),
   /** ISO 3166-1 alpha-2. */
-  country: z.string().length(2).toUpperCase(),
+  country: z
+    .string()
+    .regex(/^[A-Za-z]{2}$/, 'Choose a country')
+    .toUpperCase(),
 });
 export type Address = z.infer<typeof addressSchema>;
 
 export const checkoutInputSchema = z.object({
-  email: z.string().email().max(254),
+  email: emailSchema,
   shippingAddress: addressSchema,
 });
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
@@ -349,10 +360,10 @@ export type OrderList = z.infer<typeof orderListSchema>;
 const adminVariantFields = z.object({
   sku: z
     .string()
-    .min(1)
+    .min(1, 'Enter a SKU')
     .max(64)
-    .regex(/^[A-Z0-9][A-Z0-9-]*$/, 'SKU must be uppercase alphanumeric with dashes'),
-  name: z.string().min(1).max(120),
+    .regex(/^[A-Z0-9][A-Z0-9-]*$/, 'A SKU uses capital letters, numbers and dashes, like MUG-ASH'),
+  name: requiredText(120, 'Enter a name'),
   priceCents: centsSchema,
   /** Initial physical stock. Later changes go through the stock endpoints. */
   stockOnHand: z.number().int().min(0).max(1_000_000),
@@ -373,7 +384,7 @@ export type AdminVariantUpdate = z.infer<typeof adminVariantUpdateSchema>;
 
 const adminProductFields = z.object({
   slug: slugSchema,
-  title: z.string().min(1).max(200),
+  title: requiredText(200, 'Enter a title'),
   description: z.string().max(5_000),
   status: productStatusSchema,
   categoryId: idSchema.nullable(),
@@ -398,7 +409,7 @@ export const stockChangeSchema = z.object({
   kind: z.enum(['RESTOCK', 'ADJUST']),
   /** Positive for RESTOCK. Signed and non-zero for ADJUST. */
   quantity: z.number().int().min(-1_000_000).max(1_000_000),
-  reason: z.string().max(200).default(''),
+  reason: z.string().trim().max(200).default(''),
 });
 export type StockChange = z.infer<typeof stockChangeSchema>;
 
@@ -415,6 +426,13 @@ export const stockLedgerEntrySchema = z.object({
   createdAt: z.string().datetime(),
 });
 export type StockLedgerEntry = z.infer<typeof stockLedgerEntrySchema>;
+
+/** The overview's figures, counted over every order and not over one page of them. */
+export const adminSummarySchema = z.object({
+  awaitingFulfilment: z.number().int().min(0),
+  revenueCents: z.number().int().min(0),
+});
+export type AdminSummary = z.infer<typeof adminSummarySchema>;
 
 export const adminStockViewSchema = z.object({
   variantId: idSchema,

@@ -24,6 +24,7 @@ import {
   type AdminProductInput,
   type AdminProductUpdate,
   type AdminStockView,
+  type AdminSummary,
   type AdminVariantInput,
   type AdminVariantUpdate,
   type Order,
@@ -146,6 +147,11 @@ export class AdminController {
   }
 
   // ---- Orders ----
+
+  @Get('summary')
+  summary(): Promise<AdminSummary> {
+    return this.orders.summary();
+  }
 
   @Get('orders')
   listOrders(

@@ -1,19 +1,16 @@
-import { formatMoney, type Order, type OrderStatus } from '@shop/shared';
+import { formatMoney, type Order } from '@shop/shared';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { auth } from '@/auth';
 import { ClearCartOnPaid } from '@/components/clear-cart-on-paid';
+import { RefreshUntilPaid } from '@/components/refresh-until-paid';
 import { ApiError, apiFetch, publicApiFetch } from '@/lib/api';
+import { countryName } from '@/lib/countries';
+import { dayLabel } from '@/lib/dates';
+import { ORDER_STATUS } from '@/lib/order-status';
 
 export const dynamic = 'force-dynamic';
-
-const BADGE: Record<OrderStatus, string> = {
-  PENDING: 'badge-pending',
-  PAID: 'badge-paid',
-  FULFILLED: 'badge-fulfilled',
-  CANCELLED: 'badge-cancelled',
-  EXPIRED: 'badge-expired',
-};
+export const metadata = { title: 'Your order' };
 
 export default async function OrderPage({
   params,
@@ -51,27 +48,40 @@ export default async function OrderPage({
     <main className="container">
       <div className="row between">
         <h1 data-testid="order-number">Order {order.number}</h1>
-        <span className={`badge ${BADGE[order.status]}`} data-testid="order-status">
-          {order.status}
+        <span className={`badge ${ORDER_STATUS[order.status].badge}`} data-testid="order-status">
+          {ORDER_STATUS[order.status].label}
         </span>
       </div>
 
-      {justPaid && order.status === 'PENDING' && (
-        <p className="notice" data-testid="awaiting-webhook">
-          Payment sent. This page updates once the gateway confirms it. Refresh in a moment.
+      <p className="muted">Placed {dayLabel(order.createdAt)}</p>
+
+      {justPaid && order.status === 'PENDING' && <RefreshUntilPaid />}
+      {!justPaid && order.status === 'PENDING' && (
+        <p className="notice" data-testid="unpaid-notice">
+          We have not received a payment for this order, so nothing has been charged. To buy these
+          pieces, <Link href="/cart">go back to your cart</Link> and check out again.
         </p>
       )}
       {order.status === 'PAID' && (
         <>
-          <ClearCartOnPaid />
+          {/* Only on the way back from paying. Opening an old order must not empty a new cart. */}
+          {justPaid && <ClearCartOnPaid />}
           <p className="notice" data-testid="paid-notice">
-            Payment confirmed. Your order is being prepared.
+            Payment received. We are preparing your order, and a confirmation is on its way to{' '}
+            {order.email}.
           </p>
         </>
       )}
+      {order.status === 'FULFILLED' && (
+        <p className="notice" data-testid="shipped-notice">
+          Your order is on its way
+          {order.fulfilledAt ? `. It left on ${dayLabel(order.fulfilledAt)}.` : '.'}
+        </p>
+      )}
       {order.status === 'EXPIRED' && (
         <p className="notice" data-testid="expired-notice">
-          This order expired before payment landed, and the stock went back on the shelf.
+          This order was not paid in time, so the pieces went back on sale.{' '}
+          <Link href="/products">Browse the catalog</Link>
         </p>
       )}
 
@@ -89,9 +99,7 @@ export default async function OrderPage({
               <tr key={item.id} data-testid="order-item" data-sku={item.sku}>
                 <td>
                   {item.productTitle}
-                  <div className="product-meta">
-                    {item.variantName} · {item.sku}
-                  </div>
+                  <div className="product-meta">{item.variantName}</div>
                 </td>
                 <td className="num">{item.quantity}</td>
                 <td className="num">{formatMoney(item.lineTotalCents, order.currency)}</td>
@@ -108,7 +116,9 @@ export default async function OrderPage({
         </div>
         <div className="summary-row">
           <span>Shipping</span>
-          <span>{formatMoney(order.shippingCents, order.currency)}</span>
+          <span>
+            {order.shippingCents === 0 ? 'Free' : formatMoney(order.shippingCents, order.currency)}
+          </span>
         </div>
         <div className="summary-row">
           <span>Tax</span>
@@ -121,15 +131,15 @@ export default async function OrderPage({
       </div>
 
       <div className="card" style={{ marginTop: 24 }}>
-        <h3>Shipping to</h3>
-        <p className="mono" style={{ margin: 0 }}>
+        <h2 className="summary-title">Shipping to</h2>
+        <p>
           {order.shippingAddress.name}
           <br />
           {order.shippingAddress.line1}
           <br />
           {order.shippingAddress.city} {order.shippingAddress.postalCode}
           <br />
-          {order.shippingAddress.country}
+          {countryName(order.shippingAddress.country)}
         </p>
       </div>
 
@@ -137,6 +147,11 @@ export default async function OrderPage({
         <Link href="/products" className="btn">
           Keep shopping
         </Link>
+        {session?.user?.role === 'ADMIN' && (
+          <Link href="/admin/orders" className="btn">
+            All orders in the console
+          </Link>
+        )}
       </div>
     </main>
   );

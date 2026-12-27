@@ -31,7 +31,7 @@ test.describe('duplicate webhook delivery', () => {
     await page.getByTestId('mock-approve').click();
 
     await page.waitForURL(/\/orders\//, { timeout: 25_000 });
-    await expect(page.getByTestId('order-status')).toHaveText('PAID');
+    await expect(page.getByTestId('order-status')).toHaveText('Paid');
 
     // One decrement, not twenty.
     expect(await availableStock('serving-bowl', 'SERVE-OXB')).toBe(before - 1);
@@ -81,7 +81,7 @@ test.describe('duplicate webhook delivery', () => {
     await page.goto(gatewayUrl);
     await page.getByTestId('mock-approve').click();
     await page.waitForURL(/\/orders\//, { timeout: 25_000 });
-    await expect(page.getByTestId('order-status')).toHaveText('PAID');
+    await expect(page.getByTestId('order-status')).toHaveText('Paid');
 
     expect(await availableStock('tall-vase', 'VASE-TL')).toBe(afterFirst);
   });

@@ -22,7 +22,9 @@ test.describe('health', () => {
 
   test('the storefront renders', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /hardware, sold correctly/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Ceramics, made in small batches' }),
+    ).toBeVisible();
     await expect(page.getByTestId('cart-link')).toBeVisible();
   });
 

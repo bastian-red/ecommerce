@@ -230,6 +230,37 @@
   text-align: right;
 }
 
+[data-surface='admin'] .card-title {
+  font-size: var(--t-base);
+  margin-top: 0;
+}
+[data-surface='admin'] .status-select select {
+  width: auto;
+}
+[data-surface='admin'] .chip {
+  min-height: 28px;
+}
+[data-surface='admin'] .mono {
+  white-space: nowrap;
+}
+
+/* The stacked record has no header row to stay under, and a hover would tint one line. */
+@media (max-width: 720px) {
+  [data-surface='admin'] .stack-table td,
+  [data-surface='admin'] .stack-table td.num {
+    padding: var(--s-1) 0;
+  }
+  [data-surface='admin'] .stack-table .mono {
+    white-space: normal;
+  }
+  [data-surface='admin'] td input,
+  [data-surface='admin'] td select,
+  [data-surface='admin'] .btn {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
 [data-surface='admin'] .badge {
   border-radius: var(--radius-pill);
   padding: 1px var(--s-2);

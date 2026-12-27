@@ -32,6 +32,7 @@ export function MockCheckoutForm({
   const [deliveries, setDeliveries] = useState(1);
   const [lastEventId, setLastEventId] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<number[] | null>(null);
+  const [declined, setDeclined] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -49,6 +50,7 @@ export function MockCheckoutForm({
       });
       setLastEventId(eventId);
       setStatuses(result.statuses);
+      setDeclined(!approve);
       if (approve && result.statuses.some((status) => status === 200)) {
         router.push(successUrl);
       }
@@ -57,10 +59,10 @@ export function MockCheckoutForm({
 
   return (
     <div className="card">
-      <h3>Mock gateway</h3>
+      <h2 className="summary-title">Demo payment</h2>
       <p className="muted">
-        No money moves here. This page signs a webhook exactly like the real provider and posts it
-        to the API, so the whole payment path runs with no account and no tunnel.
+        No money moves here. This page stands in for the payment provider: it signs a webhook the
+        same way and posts it to the API.
       </p>
 
       <div className="summary-row total">
@@ -117,8 +119,9 @@ export function MockCheckoutForm({
       </div>
 
       {statuses && (
-        <p className="notice" style={{ marginTop: 16 }} data-testid="mock-statuses">
-          {statuses.length} delivery/deliveries -&gt; {statuses.join(', ')}
+        <p className="notice" style={{ marginTop: 16 }} role="status" data-testid="mock-statuses">
+          {declined && 'Payment declined. Nothing was charged, and you can try again. '}
+          The API answered {statuses.join(', ')}.
         </p>
       )}
     </div>

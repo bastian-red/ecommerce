@@ -4,6 +4,7 @@ import {
   MAX_LINE_QUANTITY,
   formatMoney,
   lineTotalCents,
+  parseMoney,
   priceCart,
   roundHalfAwayFromZero,
   shippingCents,
@@ -189,4 +190,17 @@ describe('formatMoney', () => {
     expect(formatMoney(5)).toBe('$0.05');
     expect(formatMoney(0)).toBe('$0.00');
   });
+});
+
+describe('parseMoney', () => {
+  it.each([
+    ['42', 4200],
+    ['42.5', 4250],
+    ['19,99', 1999],
+    [' 0.05 ', 5],
+  ])('reads %s', (input, cents) => expect(parseMoney(input)).toBe(cents));
+
+  it.each(['', '4.999', '-1', '1e3', 'forty'])('refuses %s', (input) =>
+    expect(parseMoney(input)).toBeNull(),
+  );
 });

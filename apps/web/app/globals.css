@@ -174,6 +174,10 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: light dark;
+}
+
 html,
 body {
   margin: 0;
@@ -208,6 +212,7 @@ h3 {
 }
 
 p {
+  text-wrap: pretty;
   margin: 0 0 var(--s-3);
   max-width: var(--measure);
 }
@@ -251,7 +256,7 @@ time {
 
 .mono {
   font-family: var(--ff-mono);
-  font-size: 0.92em;
+  font-size: max(12px, 0.92em);
   letter-spacing: 0;
 }
 
@@ -383,16 +388,6 @@ time {
   max-width: 52ch;
 }
 
-.eyebrow {
-  display: block;
-  font-family: var(--ff-mono);
-  font-size: var(--t-2xs);
-  letter-spacing: var(--track-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: var(--s-4);
-}
-
 .section-head {
   display: flex;
   align-items: baseline;
@@ -522,6 +517,13 @@ time {
   align-items: flex-start;
   gap: var(--s-2);
 }
+.filter-links h2 {
+  font-family: inherit;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  margin: var(--s-3) 0 0;
+}
 .filter-links a {
   padding-inline-start: var(--s-2);
   border-inline-start: 2px solid transparent;
@@ -529,6 +531,64 @@ time {
 .filter-links a[aria-current='page'] {
   font-weight: 600;
   border-inline-start-color: currentColor;
+}
+
+/* On a phone the filters used to push the first photograph 600px down. Sort and stock share
+   a row, and the categories run across instead of down. */
+@media (max-width: 820px) {
+  .filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-3);
+    align-items: center;
+  }
+  .filter-form label[for],
+  .filter-form #q {
+    grid-column: 1 / -1;
+  }
+  .filter-form .filter-stock {
+    margin: 0;
+  }
+  .filter-form .btn {
+    grid-column: 1 / -1;
+  }
+  .filter-links {
+    flex-flow: row wrap;
+    gap: var(--s-1) var(--s-3);
+  }
+  .filter-links h2 {
+    flex-basis: 100%;
+  }
+  .filter-links a {
+    padding-block: var(--s-2);
+  }
+}
+
+.filter-stock input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+
+/* A link that filters a list. The current one is filled and carries aria-current. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: var(--t-sm);
+  text-decoration: none;
+}
+.chip:hover {
+  border-color: var(--text);
+}
+.chip[aria-current='page'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 /* ==========================================================================
@@ -734,6 +794,24 @@ time {
   margin-bottom: var(--s-5);
 }
 
+.empty p {
+  max-width: none;
+}
+
+.message {
+  padding-top: var(--s-16);
+}
+.message .btn {
+  margin-top: var(--s-4);
+}
+
+.added {
+  min-height: 1lh;
+  margin-top: var(--s-3);
+  font-size: var(--t-sm);
+  max-width: none;
+}
+
 .muted {
   color: var(--muted);
 }
@@ -798,8 +876,12 @@ time {
   align-items: center;
   gap: var(--s-2);
 }
-.qty input {
-  width: 64px;
+.qty .btn {
+  width: 44px;
+  padding: 0;
+}
+.qty .value {
+  min-width: 2ch;
   text-align: center;
 }
 
@@ -814,6 +896,9 @@ time {
   .summary {
     position: static;
   }
+}
+.summary-title {
+  font-size: var(--t-lg);
 }
 .summary-row {
   display: flex;
@@ -1022,6 +1107,54 @@ td {
 th.num,
 td.num {
   text-align: right;
+}
+
+/* On a phone each row becomes a labelled record, so no column is off the screen. */
+@media (max-width: 720px) {
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+  }
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-table tr {
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stack-table td,
+  .stack-table td.num {
+    border: none;
+    padding: var(--s-1) 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .stack-table td[data-label] {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: baseline;
+    justify-items: start;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-family: var(--ff-ui);
+  }
+}
+
+/* iOS zooms the page into any field set below 16px. */
+@media (max-width: 820px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* ==========================================================================

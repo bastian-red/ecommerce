@@ -21,8 +21,11 @@ async function parse<T>(response: Response): Promise<T> {
     let body: unknown;
     try {
       body = await response.json();
-      const record = body as { message?: unknown };
-      if (typeof record.message === 'string') message = record.message;
+      const record = body as { message?: unknown; issues?: Array<{ message?: string }> };
+      // A refused form says which field and why; "Validation failed" says neither.
+      const issue = record.issues?.[0]?.message;
+      if (issue) message = issue;
+      else if (typeof record.message === 'string') message = record.message;
       // Checkout failures nest their contract inside `message`.
       else if (record.message && typeof record.message === 'object') {
         body = record.message;

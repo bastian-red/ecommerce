@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const API_BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:4000';
 
@@ -17,9 +17,10 @@ export async function signIn(page: Page, email: string, password: string): Promi
 export async function addFirstVariantToCart(page: Page, slug: string): Promise<void> {
   await page.goto(`/products/${slug}`);
   await page.getByTestId('add-to-cart').click();
-  // The button re-enables once the server action has committed.
-  await page.getByTestId('add-to-cart').waitFor({ state: 'visible' });
-  await page.waitForTimeout(500);
+  await expect(page.getByTestId('added')).toContainText('Added');
+  // The page is refreshed before the button comes back. Firefox drops a navigation that
+  // starts in the middle of that.
+  await expect(page.getByTestId('add-to-cart')).toBeEnabled();
 }
 
 /** Fill and submit the checkout form, landing on the gateway page. */
@@ -30,7 +31,7 @@ export async function fillCheckout(page: Page, email: string): Promise<void> {
   await page.getByTestId('checkout-line1').fill('1 Analytical Way');
   await page.getByTestId('checkout-city').fill('London');
   await page.getByTestId('checkout-postal').fill('E16AN');
-  await page.getByTestId('checkout-country').fill('GB');
+  await page.getByTestId('checkout-country').selectOption('GB');
   await page.getByTestId('place-order').click();
 }
 

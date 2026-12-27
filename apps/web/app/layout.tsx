@@ -64,8 +64,8 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Shop',
-  description: 'An e-commerce store with idempotent payments and oversell-proof inventory.',
+  title: { default: 'Shop', template: '%s · Shop' },
+  description: 'Small-batch ceramics: mugs, bowls, plates and vases.',
 };
 
 /**

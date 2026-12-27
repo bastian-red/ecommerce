@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { MockCheckoutForm } from './mock-checkout-form';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Payment' };
 
 /**
  * The mock gateway's hosted page.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adminProductInputSchema,
+  signupSchema,
   adminProductUpdateSchema,
   adminVariantUpdateSchema,
   ORDER_STATUS_TRANSITIONS,
@@ -134,6 +136,24 @@ describe('addressSchema', () => {
       country: 'CHL',
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('names made only of spaces', () => {
+  const address = { name: 'A', line1: 'B', city: 'C', postalCode: 'D', country: 'CL' };
+
+  it.each(['name', 'line1', 'city', 'postalCode'])('refuses an address with a blank %s', (field) => {
+    expect(addressSchema.safeParse({ ...address, [field]: '   ' }).success).toBe(false);
+  });
+
+  it('refuses a blank account, product and variant name', () => {
+    const account = { email: 'a@example.com', password: 'Correct-horse-9' };
+    expect(signupSchema.safeParse({ ...account, name: '  ' }).success).toBe(false);
+    expect(signupSchema.parse({ ...account, name: ' Ada ' }).name).toBe('Ada');
+    expect(adminProductInputSchema.safeParse({ slug: 'a', title: '  ' }).success).toBe(false);
+    expect(adminVariantInputSchema.safeParse({ sku: 'A', name: '  ', priceCents: 1 }).success).toBe(
+      false,
+    );
   });
 });
 

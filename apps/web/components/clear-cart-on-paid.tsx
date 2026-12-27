@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { clearCart } from '../app/actions';
+import { announceCartChange } from '../lib/cart-event';
 
 /**
  * Empty the cart once an order is confirmed paid.
@@ -17,7 +18,13 @@ import { clearCart } from '../app/actions';
  */
 export function ClearCartOnPaid() {
   useEffect(() => {
-    void clearCart();
+    // A reload or a trip through the history must not empty the next cart too. The state is
+    // null so that the router takes the new address: it would write the old one back
+    // when the action below returns.
+    const url = new URL(window.location.href);
+    url.searchParams.delete('paid');
+    window.history.replaceState(null, '', url);
+    void clearCart().then(announceCartChange);
   }, []);
   return null;
 }

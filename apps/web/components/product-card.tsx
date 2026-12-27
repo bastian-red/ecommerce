@@ -42,8 +42,10 @@ export function ProductCard({ product, showStock = false }: { product: Product; 
         <div className="product-body">
           <h3>{product.title}</h3>
           <span className="product-meta">{product.category?.name ?? 'Uncategorised'}</span>
-          <span className="price">{formatMoney(product.fromPriceCents)}</span>
-          {showStock && (
+          <span className="price">
+            {product.variants.length > 0 ? formatMoney(product.fromPriceCents) : 'Not on sale yet'}
+          </span>
+          {showStock && product.variants.length > 0 && (
             <span className="product-meta" data-testid="availability">
               {available > 0 ? `${available} in stock` : 'Sold out'}
             </span>

@@ -65,3 +65,37 @@ describe('admin refusals', () => {
     expect(response.status).toBe(409);
   });
 });
+
+describe('admin summary', () => {
+  it('counts every order, not the first page of them', async () => {
+    const summary = async () =>
+      (await (
+        await fetch(`${API_BASE_URL}/admin/summary`, { headers: { authorization } })
+      ).json()) as { awaitingFulfilment: number; revenueCents: number };
+    const before = await summary();
+    const email = `summary-${randomUUID()}@example.com`;
+    await prisma.order.createMany({
+      data: Array.from({ length: 101 }, () => ({
+        number: `TEST-${randomUUID()}`,
+        email,
+        status: 'PAID' as const,
+        subtotalCents: 100,
+        taxCents: 0,
+        shippingCents: 0,
+        totalCents: 100,
+        shippingName: 'A',
+        shippingLine1: 'B',
+        shippingCity: 'C',
+        shippingPostalCode: 'D',
+        shippingCountry: 'CL',
+      })),
+    });
+    try {
+      const after = await summary();
+      expect(after.awaitingFulfilment - before.awaitingFulfilment).toBe(101);
+      expect(after.revenueCents - before.revenueCents).toBe(10_100);
+    } finally {
+      await prisma.order.deleteMany({ where: { email } });
+    }
+  });
+});

@@ -1,8 +1,10 @@
 import type { AdminStockView } from '@shop/shared';
+import Link from 'next/link';
 import { StockControls } from '../../../components/stock-controls';
 import { apiFetch } from '../../../lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Stock' };
 
 export default async function AdminStockPage() {
   const stock = await apiFetch<AdminStockView[]>('/admin/stock');
@@ -12,10 +14,11 @@ export default async function AdminStockPage() {
       <h1>Stock</h1>
       <p className="muted">
         On hand is physical inventory. Reserved is the part of it promised to open orders. Available
-        is what a new order can still claim. Every change here writes a ledger row.
+        is what a new order can still claim. Restock adds units that arrived. Adjust corrects a
+        count, up or down (-2), and asks why. Select a SKU to see every movement behind its number.
       </p>
-      <div className="table-wrap">
-        <table>
+      <div className="table-wrap" role="region" aria-label="Stock" tabIndex={0}>
+        <table className="stack-table">
           <thead>
             <tr>
               <th>Product</th>
@@ -32,18 +35,23 @@ export default async function AdminStockPage() {
                 <td>
                   {row.productTitle} <span className="muted">{row.variantName}</span>
                 </td>
-                <td className="mono">{row.sku}</td>
-                <td className="num" data-testid={`onhand-${row.sku}`}>
+                <td className="mono" data-label="SKU">
+                  <Link href={`/admin/ledger?variantId=${row.variantId}`}>{row.sku}</Link>
+                </td>
+                <td className="num" data-label="On hand" data-testid={`onhand-${row.sku}`}>
                   {row.stockOnHand}
                 </td>
-                <td className="num" data-testid={`reserved-${row.sku}`}>
+                <td className="num" data-label="Reserved" data-testid={`reserved-${row.sku}`}>
                   {row.stockReserved}
                 </td>
-                <td className="num" data-testid={`available-${row.sku}`}>
+                <td className="num" data-label="Available" data-testid={`available-${row.sku}`}>
                   {row.availableStock}
                 </td>
                 <td>
-                  <StockControls variantId={row.variantId} />
+                  <StockControls
+                    variantId={row.variantId}
+                    name={`${row.productTitle}, ${row.variantName}`}
+                  />
                 </td>
               </tr>
             ))}

@@ -1,9 +1,11 @@
 import { formatMoney, type Product } from '@shop/shared';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CreateVariantForm, StatusSelect } from '../../../../components/product-admin-forms';
 import { ApiError, apiFetch } from '../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Product' };
 
 export default async function AdminProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,7 +21,7 @@ export default async function AdminProductPage({ params }: { params: Promise<{ i
   return (
     <>
       <div className="row between">
-        <h2>{product.title}</h2>
+        <h1>{product.title}</h1>
         <StatusSelect product={product} />
       </div>
       <p className="product-meta">
@@ -28,7 +30,7 @@ export default async function AdminProductPage({ params }: { params: Promise<{ i
 
       <div className="shop-layout with-aside">
         <section>
-          <h3>Variants</h3>
+          <h2 style={{ marginTop: 0 }}>Variants</h2>
           {product.variants.length === 0 ? (
             <p className="empty">No variants yet. A product with no variant cannot be bought.</p>
           ) : (
@@ -46,7 +48,9 @@ export default async function AdminProductPage({ params }: { params: Promise<{ i
                   {product.variants.map((variant) => (
                     <tr key={variant.id} data-testid="admin-variant-row" data-sku={variant.sku}>
                       <td>{variant.name}</td>
-                      <td className="mono">{variant.sku}</td>
+                      <td className="mono">
+                        <Link href={`/admin/ledger?variantId=${variant.id}`}>{variant.sku}</Link>
+                      </td>
                       <td className="num">{formatMoney(variant.priceCents)}</td>
                       <td className="num">{variant.availableStock}</td>
                     </tr>

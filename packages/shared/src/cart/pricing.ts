@@ -132,6 +132,15 @@ export function priceCart(
 }
 
 /**
+ * `"42.50"` -> `4250`. The digits are read as text and never as a float, because
+ * `19.99 * 100` is 1998.9999999999998. Null for anything that is not a plain amount.
+ */
+export function parseMoney(input: string): number | null {
+  const match = /^(\d{1,6})(?:[.,](\d{1,2}))?$/.exec(input.trim());
+  return match ? Number(`${match[1]}${(match[2] ?? '').padEnd(2, '0')}`) : null;
+}
+
+/**
  * Display helper. Kept next to the maths so the storefront never re-implements
  * cents-to-string and drifts by a factor of 100.
  */

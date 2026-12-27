@@ -4,6 +4,7 @@ import { ProductCard } from '@/components/product-card';
 import { publicApiFetch } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Catalog' };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -63,7 +64,7 @@ export default async function ProductsPage({
     <main className="container-wide">
       <div className="shop-layout">
         <aside className="filters">
-          <form action="/products" method="get">
+          <form action="/products" method="get" className="filter-form">
             <label htmlFor="q">Search</label>
             <input
               id="q"
@@ -78,9 +79,9 @@ export default async function ProductsPage({
               <option value="newest">Newest</option>
               <option value="price_asc">Price, low to high</option>
               <option value="price_desc">Price, high to low</option>
-              <option value="relevance">Relevance</option>
+              {query.q && <option value="relevance">Relevance</option>}
             </select>
-            <label className="row" style={{ textTransform: 'none', letterSpacing: 0 }}>
+            <label className="row filter-stock">
               <input
                 type="checkbox"
                 name="inStock"
@@ -95,8 +96,8 @@ export default async function ProductsPage({
             </button>
           </form>
 
-          <label>Categories</label>
-          <div className="filter-links">
+          <nav className="filter-links" aria-labelledby="categories">
+            <h2 id="categories">Categories</h2>
             <Link href={`/products?${buildQuery(base, { category: undefined })}`} aria-current={!query.category ? 'page' : undefined}>
               All
             </Link>
@@ -109,7 +110,7 @@ export default async function ProductsPage({
                 {category.name}
               </Link>
             ))}
-          </div>
+          </nav>
         </aside>
 
         <section>
@@ -123,11 +124,13 @@ export default async function ProductsPage({
           </div>
 
           {list.items.length === 0 ? (
-            <p className="empty" data-testid="no-results">
-              Nothing matched
-            </p>
+            <div className="empty" data-testid="no-results">
+              <p>{query.q ? `Nothing matched "${query.q}".` : 'Nothing here right now.'}</p>
+              <Link href="/products">See every piece</Link>
+            </div>
           ) : (
             <div className="products">
+              <h2 className="sr-only">Pieces</h2>
               {list.items.map((product) => (
                 <ProductCard key={product.id} product={product} showStock />
               ))}
@@ -135,17 +138,23 @@ export default async function ProductsPage({
           )}
 
           {list.totalPages > 1 && (
-            <div className="row" style={{ marginTop: 24, justifyContent: 'center' }}>
+            <nav
+              className="row"
+              style={{ marginTop: 24, justifyContent: 'center' }}
+              aria-label="Pages"
+            >
               {Array.from({ length: list.totalPages }, (_, index) => index + 1).map((page) => (
                 <Link
                   key={page}
                   href={`/products?${buildQuery(base, {})}&page=${page}`}
                   className={`btn${page === list.page ? ' btn-primary' : ''}`}
+                  aria-label={`Page ${page}`}
+                  aria-current={page === list.page ? 'page' : undefined}
                 >
                   {page}
                 </Link>
               ))}
-            </div>
+            </nav>
           )}
         </section>
       </div>

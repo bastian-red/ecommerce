@@ -3,8 +3,10 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { CheckoutForm } from '@/components/checkout-form';
 import { cartApiFetch, getCartId } from '@/lib/api';
+import { COUNTRIES } from '@/lib/countries';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Checkout' };
 
 export default async function CheckoutPage() {
   const cartId = await getCartId(false);
@@ -22,15 +24,21 @@ export default async function CheckoutPage() {
       <h1>Checkout</h1>
       <div className="shop-layout with-aside">
         <section>
-          <CheckoutForm defaultEmail={session?.user?.email ?? ''} />
+          <CheckoutForm
+            defaultEmail={session?.user?.email ?? ''}
+            defaultName={session?.user?.name ?? ''}
+            total={formatMoney(cart.totalCents, cart.currency)}
+            countries={COUNTRIES}
+          />
         </section>
 
         <aside className="summary">
-          <h3 style={{ marginTop: 0 }}>Order</h3>
+          <h2 className="summary-title">Your order</h2>
           {cart.lines.map((line) => (
             <div className="summary-row" key={line.variantId}>
               <span>
-                {line.quantity} x {line.productTitle}
+                {line.quantity} × {line.productTitle}
+                <span className="product-meta"> {line.variantName}</span>
               </span>
               <span>{formatMoney(line.lineTotalCents)}</span>
             </div>

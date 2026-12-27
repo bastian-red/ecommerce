@@ -1,9 +1,11 @@
 'use client';
 
 import { formatMoney, type Product, type ProductVariant } from '@shop/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { addToCart } from '../app/actions';
+import { announceCartChange } from '../lib/cart-event';
 import { PUBLIC_API_BASE_URL } from '../lib/config';
 
 /**
@@ -30,6 +32,7 @@ export function AddToCart({ variants: initial, slug }: { variants: ProductVarian
   const [selected, setSelected] = useState(purchasable[0]?.id ?? initial[0]?.id ?? '');
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -53,10 +56,17 @@ export function AddToCart({ variants: initial, slug }: { variants: ProductVarian
   function submit() {
     if (!variant) return;
     setError(null);
+    setAdded(null);
+    const count = Math.min(quantity, max);
     startTransition(async () => {
-      const result = await addToCart(variant.id, Math.min(quantity, max));
-      if (result.error) setError(result.error);
-      else router.refresh();
+      const result = await addToCart(variant.id, count);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setAdded(`Added ${count} × ${variant.name}.`);
+      announceCartChange();
+      router.refresh();
     });
   }
 
@@ -82,6 +92,7 @@ export function AddToCart({ variants: initial, slug }: { variants: ProductVarian
                   onChange={() => {
                     setSelected(candidate.id);
                     setQuantity(1);
+                    setAdded(null);
                   }}
                   style={{ width: 'auto' }}
                 />
@@ -131,6 +142,14 @@ export function AddToCart({ variants: initial, slug }: { variants: ProductVarian
         </button>
       </div>
 
+      {/* Always in the page, so a screen reader is already listening when it fills. */}
+      <p className="added" role="status" data-testid="added">
+        {added && (
+          <>
+            {added} <Link href="/cart">View cart</Link>
+          </>
+        )}
+      </p>
       {error && (
         <p className="error" role="alert" data-testid="add-error">
           {error}

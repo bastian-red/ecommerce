@@ -23,7 +23,7 @@ test('a refused checkout keeps the address', async ({ page }) => {
   await page.getByTestId('checkout-line1').fill('1 Analytical Way');
   await page.getByTestId('checkout-city').fill('London');
   await page.getByTestId('checkout-postal').fill('E16AN');
-  await page.getByTestId('checkout-country').fill('GB');
+  await page.getByTestId('checkout-country').selectOption('GB');
   await page.getByTestId('place-order').click();
   await expect(page.getByTestId('checkout-error')).toBeVisible();
   await expect(page.getByTestId('checkout-name')).toHaveValue('Ada Lovelace');

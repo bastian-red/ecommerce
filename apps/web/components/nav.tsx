@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { CART_CHANGED } from '../lib/cart-event';
 
 interface NavState {
   signedIn: boolean;
@@ -27,14 +28,19 @@ export function Nav() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/nav-state', { cache: 'no-store' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: NavState | null) => {
-        if (!cancelled && body) setState(body);
-      })
-      .catch(() => undefined);
+    const load = () => {
+      fetch('/api/nav-state', { cache: 'no-store' })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((body: NavState | null) => {
+          if (!cancelled && body) setState(body);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    window.addEventListener(CART_CHANGED, load);
     return () => {
       cancelled = true;
+      window.removeEventListener(CART_CHANGED, load);
     };
   }, [pathname]);
 

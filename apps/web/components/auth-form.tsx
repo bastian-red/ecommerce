@@ -30,10 +30,10 @@ function StrengthMeter({ password }: { password: string }) {
           <span key={segment} className={`strength-seg${segment <= score ? ' on' : ''}`} />
         ))}
       </div>
-      <span className="strength-label mono">
+      <span className="strength-label">
         {password.length === 0
-          ? 'PASSWORD STRENGTH'
-          : `${label.toUpperCase()}${valid ? '' : ' · needs 10+ chars, A-z, 0-9'}`}
+          ? 'At least 10 characters, with capitals, lowercase and a number'
+          : `${label}${valid ? '' : ' · needs 10 characters, capitals, lowercase and a number'}`}
       </span>
     </div>
   );
@@ -54,9 +54,9 @@ export function AuthForm({
   const isSignup = mode === 'signup';
 
   return (
-    <div className="auth-wrap">
+    <main className="auth-wrap">
       <div className="card">
-        <h2 className="center">{isSignup ? 'Create your account' : 'Welcome back'}</h2>
+        <h1 className="center">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
         <form action={formAction} onSubmit={keepFields(formAction)}>
           {next && <input type="hidden" name="next" value={next} />}
           {isSignup && (
@@ -105,6 +105,6 @@ export function AuthForm({
           )}
         </p>
       </div>
-    </div>
+    </main>
   );
 }

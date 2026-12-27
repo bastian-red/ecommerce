@@ -4,6 +4,8 @@ import { auth } from '../../auth';
 import { AdminNav } from '@/components/admin-nav';
 import { AdminBar } from '@/components/admin-bar';
 
+export const metadata = { title: { default: 'Admin', template: '%s · Shop admin' } };
+
 /**
  * The admin gate.
  *

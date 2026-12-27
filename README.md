@@ -276,7 +276,7 @@ Five lanes, five budgets.
 pnpm lint && pnpm typecheck && pnpm test   # gate: unit tests, no I/O, ~2s (incl. contrast + identity)
 node scripts/env-contract.mjs              # gate: turbo.json vs .env.example vs what the code reads
 ./scripts/dev-smoke.sh                     # boots `pnpm dev` and asserts the shop actually renders
-./scripts/integration.sh                   # 29 tests against real Postgres + Redis
+./scripts/integration.sh                   # 34 tests against real Postgres + Redis
 ./scripts/e2e.sh                           # Playwright specs x 2 browsers, incl. axe
 ./scripts/a11y-baseline.sh                 # records axe findings to a file instead of failing
 ```

@@ -1,6 +1,7 @@
 'use client';
 
 import type { CheckoutError } from '@shop/shared';
+import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { startCheckout } from '../app/actions';
 import { keepFields } from '../lib/submit-form';
@@ -12,7 +13,17 @@ import { keepFields } from '../lib/submit-form';
  * the customer is told exactly which item ran out and how many are left. "An
  * error occurred" on a checkout page is a customer who leaves.
  */
-export function CheckoutForm({ defaultEmail }: { defaultEmail: string }) {
+export function CheckoutForm({
+  defaultEmail,
+  defaultName,
+  total,
+  countries,
+}: {
+  defaultEmail: string;
+  defaultName: string;
+  total: string;
+  countries: Array<{ code: string; name: string }>;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<CheckoutError['details']>([]);
   const [pending, startTransition] = useTransition();
@@ -40,37 +51,75 @@ export function CheckoutForm({ defaultEmail }: { defaultEmail: string }) {
         name="email"
         type="email"
         required
+        autoComplete="email"
         defaultValue={defaultEmail}
+        aria-describedby="email-hint"
         data-testid="checkout-email"
       />
+      <span className="field-hint" id="email-hint">
+        Your confirmation goes here.
+      </span>
 
       <label htmlFor="name">Full name</label>
-      <input id="name" name="name" required data-testid="checkout-name" />
+      <input
+        id="name"
+        name="name"
+        required
+        autoComplete="name"
+        defaultValue={defaultName}
+        data-testid="checkout-name"
+      />
 
       <label htmlFor="line1">Address</label>
-      <input id="line1" name="line1" required data-testid="checkout-line1" />
+      <input
+        id="line1"
+        name="line1"
+        required
+        autoComplete="street-address"
+        data-testid="checkout-line1"
+      />
 
       <div className="row">
-        <div style={{ flex: 1 }}>
+        <div className="grow">
           <label htmlFor="city">City</label>
-          <input id="city" name="city" required data-testid="checkout-city" />
+          <input
+            id="city"
+            name="city"
+            required
+            autoComplete="address-level2"
+            data-testid="checkout-city"
+          />
         </div>
-        <div style={{ flex: 1 }}>
+        <div className="grow">
           <label htmlFor="postalCode">Postal code</label>
-          <input id="postalCode" name="postalCode" required data-testid="checkout-postal" />
+          <input
+            id="postalCode"
+            name="postalCode"
+            required
+            autoComplete="postal-code"
+            data-testid="checkout-postal"
+          />
         </div>
       </div>
 
-      <label htmlFor="country">Country (ISO 2)</label>
-      <input
+      <label htmlFor="country">Country</label>
+      <select
         id="country"
         name="country"
         required
-        maxLength={2}
-        minLength={2}
-        defaultValue="CL"
+        autoComplete="country"
+        defaultValue=""
         data-testid="checkout-country"
-      />
+      >
+        <option value="" disabled>
+          Choose a country
+        </option>
+        {countries.map((country) => (
+          <option key={country.code} value={country.code}>
+            {country.name}
+          </option>
+        ))}
+      </select>
 
       <button
         type="submit"
@@ -79,7 +128,7 @@ export function CheckoutForm({ defaultEmail }: { defaultEmail: string }) {
         disabled={pending}
         data-testid="place-order"
       >
-        {pending ? 'Starting checkout…' : 'Pay now'}
+        {pending ? 'Holding your pieces…' : `Continue to pay ${total}`}
       </button>
 
       {error && (
@@ -91,10 +140,16 @@ export function CheckoutForm({ defaultEmail }: { defaultEmail: string }) {
         <ul className="error" data-testid="stock-details">
           {details.map((detail) => (
             <li key={detail.variantId}>
-              {detail.productTitle} ({detail.variantName}): asked for {detail.requested}, {detail.available} left
+              {detail.productTitle} ({detail.variantName}): asked for {detail.requested},{' '}
+              {detail.available} left
             </li>
           ))}
         </ul>
+      )}
+      {details.length > 0 && (
+        <Link href="/cart" className="btn">
+          Change your cart
+        </Link>
       )}
     </form>
   );

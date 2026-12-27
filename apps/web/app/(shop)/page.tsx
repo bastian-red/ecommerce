@@ -38,11 +38,10 @@ export default async function HomePage() {
   return (
     <main className="container-wide">
       <section className="hero">
-        <h1>Hardware, sold correctly</h1>
+        <h1>Ceramics, made in small batches</h1>
         <p>
-          A storefront built around two guarantees: a payment webhook can be delivered ten times
-          and the order is still charged once, and the last unit in stock can be raced by twenty
-          buyers and exactly one of them gets it.
+          Mugs, bowls, plates and vases. Batches are small, so every piece shows how many are left,
+          and a piece you order is held for you while you pay.
         </p>
         <div className="row" style={{ marginTop: 24 }}>
           <Link href="/products" className="btn btn-primary">
@@ -55,7 +54,7 @@ export default async function HomePage() {
         <h2>Latest</h2>
         <div className="row">
           {categories.map((category) => (
-            <Link key={category.id} href={`/products?category=${category.slug}`} className="badge">
+            <Link key={category.id} href={`/products?category=${category.slug}`} className="chip">
               {category.name}
             </Link>
           ))}
@@ -63,7 +62,7 @@ export default async function HomePage() {
       </div>
 
       {featured.items.length === 0 ? (
-        <p className="empty">No products yet</p>
+        <p className="empty">The next batch is not out of the kiln yet. Come back soon.</p>
       ) : (
         <div className="products">
           {featured.items.map((product) => (

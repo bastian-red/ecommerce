@@ -1,5 +1,6 @@
 import { formatMoney, type Product } from '@shop/shared';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AddToCart } from '@/components/add-to-cart';
 import { ApiError, cachedApiFetch } from '@/lib/api';
@@ -25,7 +26,7 @@ export async function generateMetadata({
   const product = await loadProduct(slug);
   if (!product) return { title: 'Not found' };
   return {
-    title: `${product.title} — Shop`,
+    title: product.title,
     // Truncated rather than passed whole: a description meta tag with 5000
     // characters in it is worse than none.
     description: product.description.slice(0, 160),
@@ -59,14 +60,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
         <div className="buy-panel">
           <div>
-            <span className="eyebrow">{product.category?.name ?? 'Uncategorised'}</span>
             <h1 data-testid="product-title">{product.title}</h1>
+            {product.category && (
+              <Link className="muted small" href={`/products?category=${product.category.slug}`}>
+                {product.category.name}
+              </Link>
+            )}
             <p className="price" data-testid="product-price">
-              {formatMoney(product.fromPriceCents)}
+              {product.variants.length > 0
+                ? formatMoney(product.fromPriceCents)
+                : 'Not on sale yet'}
             </p>
           </div>
           <p className="muted">{product.description}</p>
-          <AddToCart variants={product.variants} slug={product.slug} />
+          {product.variants.length > 0 && (
+            <AddToCart variants={product.variants} slug={product.slug} />
+          )}
         </div>
       </div>
     </main>

@@ -18,15 +18,21 @@ export function FulfillButton({ orderId, number }: { orderId: string; number: st
         data-testid={`fulfill-${number}`}
         onClick={() =>
           startTransition(async () => {
+            setError(null);
             const result = await adminFulfillOrder(orderId);
             if (result.error) setError(result.error);
             else router.refresh();
           })
         }
       >
-        {pending ? 'Working…' : 'Mark fulfilled'}
+        {pending ? 'Working…' : 'Mark as shipped'}
+        <span className="sr-only">, order {number}</span>
       </button>
-      {error && <span className="error">{error}</span>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </>
   );
 }

@@ -57,6 +57,23 @@ async function seedImage(storage: StorageDriver, productId: string, product: See
 }
 
 /**
+ * Write the movement that makes the ledger add up to the seeded count. Without it the demo
+ * showed 33 vases on hand and no row that explained them.
+ */
+async function balanceLedger(variantId: string, stockOnHand: number) {
+  const { _sum } = await prisma.stockLedger.aggregate({
+    where: { variantId },
+    _sum: { onHandDelta: true, reservedDelta: true },
+  });
+  const onHandDelta = stockOnHand - (_sum.onHandDelta ?? 0);
+  const reservedDelta = -(_sum.reservedDelta ?? 0);
+  if (onHandDelta === 0 && reservedDelta === 0) return;
+  await prisma.stockLedger.create({
+    data: { variantId, kind: 'ADJUST', onHandDelta, reservedDelta, reason: 'demo stock' },
+  });
+}
+
+/**
  * Remove every product this file does not define, and everything hanging off it.
  *
  * The E2E suite creates products (`e2e-widget-<timestamp>`) and never removes
@@ -176,7 +193,7 @@ async function main() {
     for (const [position, variant] of product.variants.entries()) {
       // stockReserved is reset to 0 alongside stockOnHand: a re-seed is a clean
       // slate, not a merge with whatever reservations a previous run left behind.
-      await prisma.productVariant.upsert({
+      const { id: variantId } = await prisma.productVariant.upsert({
         where: { sku: variant.sku },
         update: {
           productId: row.id,
@@ -196,6 +213,7 @@ async function main() {
           position,
         },
       });
+      await balanceLedger(variantId, variant.stockOnHand);
     }
 
     await seedImage(storage, row.id, product);

@@ -1,18 +1,15 @@
-import { formatMoney, type OrderList, type OrderStatus } from '@shop/shared';
+import { formatMoney, type OrderList } from '@shop/shared';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
+import { signOutAction } from '@/app/auth-actions';
 import { apiFetch } from '@/lib/api';
+import { dayLabel } from '@/lib/dates';
+import { ORDER_STATUS } from '@/lib/order-status';
 
 export const dynamic = 'force-dynamic';
 
-const BADGE: Record<OrderStatus, string> = {
-  PENDING: 'badge-pending',
-  PAID: 'badge-paid',
-  FULFILLED: 'badge-fulfilled',
-  CANCELLED: 'badge-cancelled',
-  EXPIRED: 'badge-expired',
-};
+export const metadata = { title: 'Your orders' };
 
 export default async function OrdersPage() {
   const session = await auth();
@@ -25,9 +22,20 @@ export default async function OrdersPage() {
 
   return (
     <main className="container">
-      <h1>Your orders</h1>
+      <div className="row between">
+        <h1>Your orders</h1>
+        <form action={signOutAction} className="row">
+          <span className="muted small">{session.user.email}</span>
+          <button type="submit" className="btn btn-quiet">
+            Sign out
+          </button>
+        </form>
+      </div>
       {orders.items.length === 0 ? (
-        <p className="empty">No orders yet</p>
+        <div className="empty">
+          <p>You have not ordered anything yet.</p>
+          <Link href="/products">Browse the catalog</Link>
+        </div>
       ) : (
         <div className="table-wrap">
           <table>
@@ -45,9 +53,11 @@ export default async function OrdersPage() {
                   <td>
                     <Link href={`/orders/${order.id}`}>{order.number}</Link>
                   </td>
-                  <td className="mono">{new Date(order.createdAt).toISOString().slice(0, 10)}</td>
+                  <td>{dayLabel(order.createdAt)}</td>
                   <td>
-                    <span className={`badge ${BADGE[order.status]}`}>{order.status}</span>
+                    <span className={`badge ${ORDER_STATUS[order.status].badge}`}>
+                      {ORDER_STATUS[order.status].label}
+                    </span>
                   </td>
                   <td className="num">{formatMoney(order.totalCents, order.currency)}</td>
                 </tr>

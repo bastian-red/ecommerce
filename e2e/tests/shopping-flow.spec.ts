@@ -137,7 +137,7 @@ test.describe('guest shopping flow', () => {
 
     await page.waitForURL(/\/orders\//, { timeout: 20_000 });
     await expect(page.getByTestId('order-number')).toContainText('SHOP-');
-    await expect(page.getByTestId('order-status')).toHaveText('PAID');
+    await expect(page.getByTestId('order-status')).toHaveText('Paid');
     await expect(page.getByTestId('paid-notice')).toBeVisible();
     await expect(page.getByTestId('order-item')).toHaveCount(1);
     await expect(page.getByTestId('order-total')).toHaveText(total!);
@@ -158,7 +158,7 @@ test.describe('guest shopping flow', () => {
     // would drop the reservation the customer may be about to pay for.
     const orderId = new URL(page.url()).searchParams.get('order');
     await page.goto(`/orders/${orderId}?email=declined@example.com`);
-    await expect(page.getByTestId('order-status')).toHaveText('PENDING');
+    await expect(page.getByTestId('order-status')).toHaveText('Awaiting payment');
   });
 
   test('cart quantities can be changed and lines removed', async ({ page }) => {

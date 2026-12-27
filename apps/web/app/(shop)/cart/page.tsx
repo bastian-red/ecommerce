@@ -4,6 +4,7 @@ import { CartLineControls } from '@/components/cart-line-controls';
 import { cartApiFetch, getCartId } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Cart' };
 
 const EMPTY: Cart = {
   lines: [],
@@ -22,7 +23,8 @@ export default async function CartPage({
 }) {
   const { cancelled } = await searchParams;
   const cartId = await getCartId(false);
-  const cart = cartId ? await cartApiFetch<Cart>(cartId, '/cart').catch(() => EMPTY) : EMPTY;
+  // A failure goes to error.tsx. Shown as an empty cart, it told a shopper their pieces were gone.
+  const cart = cartId ? await cartApiFetch<Cart>(cartId, '/cart') : EMPTY;
 
   return (
     <main className="container">
@@ -30,13 +32,14 @@ export default async function CartPage({
 
       {cancelled && (
         <p className="notice" data-testid="cancelled-notice">
-          Checkout was cancelled. Your items are still reserved for a few minutes.
+          You left before paying, so nothing was charged. Everything is still in your cart.
         </p>
       )}
 
       {cart.hasStockProblem && (
         <p className="notice" data-testid="stock-problem">
-          Someone bought stock while you were shopping. Reduce the highlighted lines to continue.
+          Someone else bought stock while you were shopping. Lower or remove the lines marked below
+          to continue.
         </p>
       )}
 
@@ -75,17 +78,19 @@ export default async function CartPage({
                     <strong>{line.productTitle}</strong>
                   </Link>
                   <div className="product-meta">
-                    {line.variantName} · <span className="mono">{line.sku}</span> ·{' '}
-                    {formatMoney(line.unitPriceCents)} each
+                    {line.variantName} · {formatMoney(line.unitPriceCents)} each
                   </div>
                   {line.exceedsStock && (
                     <div className="error" data-testid="line-stock-error" role="alert">
-                      Only {line.availableStock} left
+                      {line.availableStock === 0
+                        ? 'Sold out. Remove it to continue.'
+                        : `Only ${line.availableStock} left. Lower the quantity to continue.`}
                     </div>
                   )}
                   <div style={{ marginTop: 'var(--s-2)' }}>
                     <CartLineControls
                       variantId={line.variantId}
+                      name={`${line.productTitle}, ${line.variantName}`}
                       quantity={line.quantity}
                       max={Math.max(line.availableStock, 1)}
                     />
