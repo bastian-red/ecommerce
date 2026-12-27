@@ -18,7 +18,7 @@ exists so those two properties have somewhere real to live.
 *Guest purchase, recorded from the Playwright suite: browse, full-text search,
 cart, checkout, then the mock gateway delivering the same payment webhook
 **twenty times at once**. The order is charged once, and the stock ledger closes
-on one `RESERVE` and one `FULFILL`.*
+on one row that reserves the mug and one that sells it.*
 
 Not deployed anywhere, deliberately: the repo is the artefact. It runs locally in
 about a minute (see [Running it](#running-it)), and the GIF above is reproducible
