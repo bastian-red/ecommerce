@@ -15,6 +15,8 @@ import { proxyTo } from './proxy';
 const PORT = 14_202;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SECRET = process.env.AUTH_SECRET!;
+/** Its own visitor: the other suites spend the unsigned address's budget in the same minute. */
+const VISITOR = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
 
 let redis: Awaited<ReturnType<typeof proxyTo>>;
 let variant: TestVariant;
@@ -23,7 +25,11 @@ let api: ChildProcess;
 const call = (path: string, init: RequestInit = {}) =>
   fetch(`${BASE}${path}`, {
     ...init,
-    headers: { 'content-type': 'application/json', ...init.headers },
+    headers: {
+      'content-type': 'application/json',
+      [CLIENT_ADDRESS_HEADER]: signClientAddress(VISITOR, SECRET),
+      ...init.headers,
+    },
     signal: AbortSignal.timeout(5_000),
   });
 

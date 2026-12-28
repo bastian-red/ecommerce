@@ -11,21 +11,30 @@ import { AuthController } from '../auth/auth.controller';
 import type { RateLimits } from '../config/config';
 
 /**
+ * How long Redis is left alone after it fails. One that hangs costs a second each time it is
+ * asked, and a request asks once per budget.
+ */
+const ASK_AGAIN_MS = 5_000;
+
+/**
  * Counts in Redis, shared by every instance, and in this process while Redis is away.
  *
  * An outage must neither close the site nor open the sign-in to unlimited guesses.
  */
 export class FallbackThrottlerStorage implements ThrottlerStorage {
   private readonly local = new ThrottlerStorageService();
+  private askAgainAt = 0;
 
   constructor(private readonly shared: ThrottlerStorage) {}
 
   async increment(
     ...call: Parameters<ThrottlerStorage['increment']>
   ): ReturnType<ThrottlerStorage['increment']> {
+    if (Date.now() < this.askAgainAt) return this.local.increment(...call);
     try {
       return await this.shared.increment(...call);
     } catch {
+      this.askAgainAt = Date.now() + ASK_AGAIN_MS;
       return this.local.increment(...call);
     }
   }
