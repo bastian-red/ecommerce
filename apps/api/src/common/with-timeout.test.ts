@@ -11,7 +11,7 @@ describe('withTimeout', () => {
   });
 
   it('resolves with the fallback when the promise never settles', async () => {
-    // The disconnected-Redis case: the command sits in the offline queue forever.
+    // A dependency that holds the connection open and never answers.
     await expect(withTimeout(new Promise<boolean>(() => {}), false, 20)).resolves.toBe(false);
   });
 

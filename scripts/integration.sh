@@ -49,6 +49,7 @@ export API_PORT="${API_PORT:-4000}"
 export API_BASE_URL="${API_BASE_URL:-http://localhost:${API_PORT}}"
 export RATE_LIMIT_GLOBAL=100000
 export RATE_LIMIT_AUTH=100000
+export RATE_LIMIT_ACCOUNT=100000
 export RATE_LIMIT_CHECKOUT=100000
 
 # A leftover dev server on the port is the nastiest failure mode this script has:

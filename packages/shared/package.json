@@ -9,6 +9,11 @@
       "types": "./dist/index.d.ts",
       "require": "./dist/index.js",
       "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/client-address.d.ts",
+      "require": "./dist/server/client-address.js",
+      "import": "./dist/server/client-address.js"
     }
   },
   "scripts": {

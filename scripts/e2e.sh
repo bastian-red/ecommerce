@@ -67,6 +67,7 @@ export STORAGE_PUBLIC_URL="${STORAGE_PUBLIC_URL:-${API_BASE_URL}/media}"
 # defaults in .env.example.
 export RATE_LIMIT_GLOBAL=100000
 export RATE_LIMIT_AUTH=100000
+export RATE_LIMIT_ACCOUNT=100000
 export RATE_LIMIT_CHECKOUT=100000
 
 # A leftover server from an interrupted run is the worst failure mode here: the

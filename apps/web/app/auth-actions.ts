@@ -1,13 +1,23 @@
 'use server';
 
 import { signupSchema } from '@shop/shared';
-import { AuthError } from 'next-auth';
+import { visitorHeaders } from '@shop/shared/server';
+import { AuthError, CredentialsSignin } from 'next-auth';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { signIn, signOut } from '../auth';
-import { API_BASE_URL } from '../lib/config';
+import { API_BASE_URL, authSecret } from '../lib/config';
 import { safeNext } from '../lib/safe-next';
 
 const UNREACHABLE = 'We could not reach the shop. Nothing was saved. Try again in a moment.';
+
+/** Why a sign-in failed, without blaming a password nobody checked. */
+function signInError(error: AuthError): string {
+  if (!(error instanceof CredentialsSignin)) return UNREACHABLE;
+  if (error.code === 'too_many') return 'Too many attempts. Wait a few minutes and try again.';
+  if (error.code === 'unavailable') return UNREACHABLE;
+  return 'Invalid email or password.';
+}
 
 export async function signOutAction(): Promise<void> {
   await signOut({ redirectTo: '/' });
@@ -30,9 +40,7 @@ export async function loginAction(_state: AuthState | undefined, formData: FormD
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return {
-        error: error.type === 'CredentialsSignin' ? 'Invalid email or password.' : UNREACHABLE,
-      };
+      return { error: signInError(error) };
     }
     throw error;
   }
@@ -62,7 +70,10 @@ export async function signupAction(_state: AuthState | undefined, formData: Form
   try {
     response = await fetch(`${API_BASE_URL}/auth/signup`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...visitorHeaders(await headers(), authSecret()),
+      },
       body: JSON.stringify(parsed.data),
       cache: 'no-store',
     });

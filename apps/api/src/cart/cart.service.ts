@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import {
   MAX_CART_LINES,
   MAX_LINE_QUANTITY,
@@ -51,8 +51,19 @@ export class CartService {
     return `cart:${cartId}`;
   }
 
+  /** Runs one cart command, and says so in words when Redis cannot answer it. */
+  private async run<T>(command: Promise<T>): Promise<T> {
+    try {
+      return await command;
+    } catch {
+      throw new ServiceUnavailableException(
+        'Your cart is not available right now. Try again in a moment.',
+      );
+    }
+  }
+
   private async readLines(cartId: string): Promise<StoredLine[]> {
-    const raw = await this.redis.client.get(this.key(cartId));
+    const raw = await this.run(this.redis.client.get(this.key(cartId)));
     if (!raw) return [];
     try {
       const parsed: unknown = JSON.parse(raw);
@@ -72,14 +83,11 @@ export class CartService {
 
   private async writeLines(cartId: string, lines: StoredLine[]): Promise<void> {
     if (lines.length === 0) {
-      await this.redis.client.del(this.key(cartId));
+      await this.run(this.redis.client.del(this.key(cartId)));
       return;
     }
-    await this.redis.client.set(
-      this.key(cartId),
-      JSON.stringify(lines),
-      'EX',
-      CART_TTL_SECONDS,
+    await this.run(
+      this.redis.client.set(this.key(cartId), JSON.stringify(lines), 'EX', CART_TTL_SECONDS),
     );
   }
 
@@ -128,7 +136,7 @@ export class CartService {
   }
 
   async clear(cartId: string): Promise<void> {
-    await this.redis.client.del(this.key(cartId));
+    await this.run(this.redis.client.del(this.key(cartId)));
   }
 
   /**
@@ -155,7 +163,7 @@ export class CartService {
       .map(([variantId, quantity]) => ({ variantId, quantity }));
 
     await this.writeLines(userCartId, lines);
-    await this.redis.client.del(this.key(guestCartId));
+    await this.run(this.redis.client.del(this.key(guestCartId)));
     return this.hydrate(userCartId, lines);
   }
 

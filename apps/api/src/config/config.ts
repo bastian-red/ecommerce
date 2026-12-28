@@ -32,13 +32,15 @@ export interface AppConfig {
 export interface RateLimits {
   /** Everything not otherwise limited. */
   global: number;
-  /** Signup and login: the brute-force surface. */
+  /** Signup and login, per visitor: the brute-force surface. */
   auth: number;
+  /** Sign-ins to one account, from anywhere, per fifteen minutes. */
+  account: number;
   /** Checkout: each one is a call to the payment gateway. */
   checkout: number;
   /**
-   * Public reads the web app makes on its server to render a page. All visitors arrive from
-   * that one address, so the global budget would be shared by the whole site.
+   * Public reads the web app makes on its server to render a page. The cached ones belong to
+   * no visitor and arrive from that one address, so the site shares this budget.
    */
   page: number;
   /** Reads on a signed-in route, per user and not per IP. */
@@ -95,7 +97,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 export function rateLimitsFromEnv(env: NodeJS.ProcessEnv = process.env): RateLimits {
   return {
     global: intFromEnv(env.RATE_LIMIT_GLOBAL, 60),
-    auth: intFromEnv(env.RATE_LIMIT_AUTH, 5),
+    auth: intFromEnv(env.RATE_LIMIT_AUTH, 10),
+    account: intFromEnv(env.RATE_LIMIT_ACCOUNT, 20),
     // 30 rather than a tighter number: a shared NAT (an office, a mobile
     // carrier) puts many genuine customers behind one address, and locking them
     // out of checkout costs more than the gateway calls it saves.

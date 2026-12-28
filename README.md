@@ -276,7 +276,7 @@ Five lanes, five budgets.
 pnpm lint && pnpm typecheck && pnpm test   # gate: unit tests, no I/O, ~2s (incl. contrast + identity)
 node scripts/env-contract.mjs              # gate: turbo.json vs .env.example vs what the code reads
 ./scripts/dev-smoke.sh                     # boots `pnpm dev` and asserts the shop actually renders
-./scripts/integration.sh                   # 34 tests against real Postgres + Redis
+./scripts/integration.sh                   # 39 tests against real Postgres + Redis
 ./scripts/e2e.sh                           # Playwright specs x 2 browsers, incl. axe
 ./scripts/a11y-baseline.sh                 # records axe findings to a file instead of failing
 ```
@@ -362,6 +362,18 @@ that change happily and the result compiles cleanly and dies at boot.
 **Stock changes are deltas, never absolute values.** Two admins setting "12" from
 two tabs silently lose one edit; "+5" and "+3" both land.
 
+**The API counts each visitor, although they all arrive from the web server.** The web
+server signs the visitor's address with `AUTH_SECRET`
+(`packages/shared/src/server/client-address.ts`), because anybody can write
+`x-forwarded-for`. Sign-ins are also counted per account, so guesses spread over many
+addresses still add up. Past the limit the account waits; it is never locked, since a
+stranger could use a lock against its owner.
+
+**Without Redis the shop still sells what it can show.** Rate limits are counted in the
+API process, the catalog and the orders keep answering, and the cart says that it is not
+available. `apps/api/test/outage.integration.test.ts` cuts the connection, and also
+freezes it.
+
 **The `/health` endpoint actually checks its dependencies** and returns 503 when
 Postgres or Redis is unreachable. A green health check in front of a dead
 database is worse than no health check, because the first report then comes from
@@ -381,8 +393,10 @@ Every variable is documented in `.env.example`. The ones that matter:
 | `STORAGE_LOCAL_DIR` | `./var/uploads` | A relative path resolves against the repo root, not the working directory, so the API, the seed and the E2E lane share one folder. Deployments set an absolute path. |
 | `RESERVATION_TTL_MINUTES` | `15` | How long a checkout holds stock. |
 | `TAX_BASIS_POINTS` | `875` | 8.75%, applied to the subtotal only. |
-| `RATE_LIMIT_CHECKOUT` | `30` | Per IP per minute. The test scripts raise this; production should not. |
-| `RATE_LIMIT_PAGE` | `600` | Per IP per minute, for the public reads behind a page. The web server makes them for every visitor, from one address. |
+| `RATE_LIMIT_AUTH` | `10` | Sign-ups or sign-ins per minute from one visitor's address. |
+| `RATE_LIMIT_ACCOUNT` | `20` | Sign-ins to one account in fifteen minutes, from any address. |
+| `RATE_LIMIT_CHECKOUT` | `30` | Per visitor address per minute. The test scripts raise this; production should not. |
+| `RATE_LIMIT_PAGE` | `600` | Per minute, for the public reads behind a page. The cached ones come from the web server's own address. |
 | `RATE_LIMIT_USER` | `300` | Reads per minute by one signed-in person, whatever their address. |
 
 No secret is ever committed. `gitleaks` runs as a pre-commit hook and as the

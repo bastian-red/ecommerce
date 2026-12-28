@@ -1,7 +1,8 @@
-import { cookies } from 'next/headers';
+import { visitorHeaders } from '@shop/shared/server';
+import { cookies, headers as requestHeaders } from 'next/headers';
 import { auth } from '../auth';
 import { CART_COOKIE, CART_COOKIE_MAX_AGE, createSignedCartId, readSignedCartId } from './cart-id';
-import { API_BASE_URL } from './config';
+import { API_BASE_URL, authSecret } from './config';
 
 export class ApiError extends Error {
   constructor(
@@ -44,7 +45,11 @@ async function parse<T>(response: Response): Promise<T> {
 export async function publicApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    headers: { 'content-type': 'application/json', ...(init.headers ?? {}) },
+    headers: {
+      'content-type': 'application/json',
+      ...visitorHeaders(await requestHeaders(), authSecret()),
+      ...(init.headers ?? {}),
+    },
     cache: 'no-store',
   });
   return parse<T>(response);
@@ -119,6 +124,7 @@ export async function cartApiFetch<T>(
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     'x-cart-id': cartId,
+    ...visitorHeaders(await requestHeaders(), authSecret()),
   };
   if (session?.user) {
     const { mintServiceToken } = await import('./service-token');
