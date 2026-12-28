@@ -382,6 +382,8 @@ Every variable is documented in `.env.example`. The ones that matter:
 | `RESERVATION_TTL_MINUTES` | `15` | How long a checkout holds stock. |
 | `TAX_BASIS_POINTS` | `875` | 8.75%, applied to the subtotal only. |
 | `RATE_LIMIT_CHECKOUT` | `30` | Per IP per minute. The test scripts raise this; production should not. |
+| `RATE_LIMIT_PAGE` | `600` | Per IP per minute, for the public reads behind a page. The web server makes them for every visitor, from one address. |
+| `RATE_LIMIT_USER` | `300` | Reads per minute by one signed-in person, whatever their address. |
 
 No secret is ever committed. `gitleaks` runs as a pre-commit hook and as the
 first CI job, and a finding blocks the push.

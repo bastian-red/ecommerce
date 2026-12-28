@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   productQuerySchema,
   slugSchema,
@@ -8,9 +9,11 @@ import {
   type ProductQuery,
 } from '@shop/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { PAGE_RATE_LIMIT } from '../config/config';
 import { CatalogService } from './catalog.service';
 
 /** Public storefront catalog. No auth: this is the shop window. */
+@Throttle(PAGE_RATE_LIMIT)
 @Controller()
 export class CatalogController {
   constructor(private readonly catalog: CatalogService) {}

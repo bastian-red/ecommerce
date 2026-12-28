@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { AdminController } from './admin/admin.controller';
 import { AdminService } from './admin/admin.service';
@@ -8,6 +8,7 @@ import { AuthController } from './auth/auth.controller';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthService } from './auth/auth.service';
 import { RolesGuard } from './auth/roles.guard';
+import { UserThrottlerGuard } from './auth/user-throttler.guard';
 import { CartController } from './cart/cart.controller';
 import { CartService } from './cart/cart.service';
 import { CatalogController } from './catalog/catalog.controller';
@@ -54,7 +55,7 @@ import { WebhooksService } from './webhooks/webhooks.service';
     MediaController,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: UserThrottlerGuard },
     AuthGuard,
     RolesGuard,
     AuthService,

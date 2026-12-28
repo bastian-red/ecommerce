@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   idSchema,
   orderListQuerySchema,
@@ -11,7 +12,7 @@ import jwt from 'jsonwebtoken';
 import { AuthGuard, type AuthedRequest, type ServiceTokenPayload } from '../auth/auth.guard';
 import { CurrentUser, type CurrentUserInfo } from '../auth/current-user.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import { CONFIG, type AppConfig } from '../config/config';
+import { CONFIG, PAGE_RATE_LIMIT, type AppConfig } from '../config/config';
 import { OrdersService } from './orders.service';
 
 @Controller('orders')
@@ -36,6 +37,7 @@ export class OrdersController {
    * account. Access is decided in the service from the viewer's identity and,
    * for a guest, the `email` query parameter matching the order.
    */
+  @Throttle(PAGE_RATE_LIMIT)
   @Get(':id')
   getOne(
     @Req() request: AuthedRequest,

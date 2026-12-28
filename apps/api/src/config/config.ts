@@ -19,7 +19,7 @@ export interface AppConfig {
 }
 
 /**
- * Per-IP request budgets, per minute.
+ * Request budgets per minute, per IP unless said otherwise.
  *
  * These are configurable rather than hardcoded for two reasons. First, the
  * integration suite drives twenty concurrent checkouts from one address, and a
@@ -36,6 +36,13 @@ export interface RateLimits {
   auth: number;
   /** Checkout: each one is a call to the payment gateway. */
   checkout: number;
+  /**
+   * Public reads the web app makes on its server to render a page. All visitors arrive from
+   * that one address, so the global budget would be shared by the whole site.
+   */
+  page: number;
+  /** Reads on a signed-in route, per user and not per IP. */
+  user: number;
 }
 
 /**
@@ -93,9 +100,14 @@ export function rateLimitsFromEnv(env: NodeJS.ProcessEnv = process.env): RateLim
     // carrier) puts many genuine customers behind one address, and locking them
     // out of checkout costs more than the gateway calls it saves.
     checkout: intFromEnv(env.RATE_LIMIT_CHECKOUT, 30),
+    page: intFromEnv(env.RATE_LIMIT_PAGE, 600),
+    user: intFromEnv(env.RATE_LIMIT_USER, 300),
   };
 }
 
 export const RATE_LIMITS = rateLimitsFromEnv();
+
+/** For `@Throttle` on the public reads behind a page. */
+export const PAGE_RATE_LIMIT = { default: { limit: RATE_LIMITS.page, ttl: 60_000 } };
 
 export const CONFIG = Symbol('APP_CONFIG');

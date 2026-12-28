@@ -21,6 +21,22 @@ export interface AuthedRequest extends Request {
   user?: { id: string; email: string; role: Role };
 }
 
+/** The payload behind an Authorization header, or null when the token does not verify. */
+export function readServiceToken(
+  header: string | undefined,
+  secret: string,
+): ServiceTokenPayload | null {
+  if (!header?.startsWith('Bearer ')) return null;
+  try {
+    const payload = jwt.verify(header.slice('Bearer '.length), secret, {
+      algorithms: ['HS256'],
+    }) as ServiceTokenPayload;
+    return payload.sub ? payload : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Verifies the short-lived HS256 service token the web app mints from the shared
  * AUTH_SECRET, and attaches the user to the request.
@@ -43,21 +59,15 @@ export class AuthGuard implements CanActivate {
     if (!header?.startsWith('Bearer ')) {
       throw new UnauthorizedException('Missing bearer token');
     }
-    try {
-      const payload = jwt.verify(header.slice('Bearer '.length), this.config.authSecret, {
-        algorithms: ['HS256'],
-      }) as ServiceTokenPayload;
-      if (!payload.sub) throw new Error('token has no subject');
-      request.user = {
-        id: payload.sub,
-        email: payload.email,
-        // A token with no role is treated as a customer. Defaulting the other
-        // way would turn a malformed token into an admin.
-        role: payload.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
-      };
-      return true;
-    } catch {
-      throw new UnauthorizedException('Invalid token');
-    }
+    const payload = readServiceToken(header, this.config.authSecret);
+    if (!payload) throw new UnauthorizedException('Invalid token');
+    request.user = {
+      id: payload.sub,
+      email: payload.email,
+      // A token with no role is treated as a customer. Defaulting the other
+      // way would turn a malformed token into an admin.
+      role: payload.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
+    };
+    return true;
   }
 }

@@ -9,6 +9,7 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   cartLineInputSchema,
   cartLineSetSchema,
@@ -20,6 +21,7 @@ import {
   type CartMerge,
 } from '@shop/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { PAGE_RATE_LIMIT } from '../config/config';
 import { CartService } from './cart.service';
 
 /** Cart ids are opaque and come from a signed cookie the web app manages. */
@@ -43,6 +45,8 @@ export class CartController {
     return value;
   }
 
+  /** Read on every page, for the number in the nav. */
+  @Throttle(PAGE_RATE_LIMIT)
   @Get()
   get(@Headers(CART_ID_HEADER) cartId: string | undefined): Promise<Cart> {
     return this.cart.getCart(this.requireCartId(cartId));
