@@ -14,7 +14,12 @@ const nextConfig = {
   turbopack: { root },
   // Two switches for one file: `next dev` would otherwise write an AGENTS.md here.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // A product photo goes through a server action. The API's own limit is 8 MB, and it is
+    // the one that explains itself, so this one is only a little above it.
+    serverActions: { bodySizeLimit: '9mb' },
+  },
 };
 
 export default nextConfig;

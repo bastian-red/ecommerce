@@ -49,6 +49,33 @@ describe('admin refusals', () => {
     expect(((await response.json()) as { message: string }).message).toContain('not a valid');
   });
 
+  it('puts each new photo after the others, so the first stays the main one', async () => {
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(16),
+    ]);
+    const positions: number[] = [];
+    for (const alt of ['front', 'back']) {
+      const form = new FormData();
+      form.append('file', new Blob([png], { type: 'image/png' }), `${alt}.png`);
+      form.append('alt', alt);
+      const response = await upload(form);
+      expect(response.status).toBe(201);
+      const image = (await response.json()) as { id: string; position: number };
+      positions.push(image.position);
+    }
+    expect(positions).toEqual([0, 1]);
+
+    const photos = await prisma.productImage.findMany({ where: { productId: product.productId } });
+    for (const { id } of photos) {
+      const removed = await fetch(`${API_BASE_URL}/admin/images/${id}`, {
+        method: 'DELETE',
+        headers: { authorization },
+      });
+      expect(removed.status).toBe(200);
+    }
+  });
+
   it('refuses an upload without a file', async () => {
     const form = new FormData();
     form.append('alt', 'nothing');

@@ -81,7 +81,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
-      'content-type': 'application/json',
+      // A form with a file names its own type, boundary included.
+      ...(init.body instanceof FormData ? {} : { 'content-type': 'application/json' }),
       authorization: `Bearer ${token}`,
       ...(init.headers ?? {}),
     },

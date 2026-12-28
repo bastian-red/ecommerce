@@ -71,6 +71,15 @@ const CART_ROUTES: RouteCase[] = [
 const ADMIN_ROUTES: RouteCase[] = [
   { name: 'admin overview', path: '/admin' },
   { name: 'admin products', path: '/admin/products' },
+  {
+    name: 'admin product',
+    path: '/admin/products',
+    prepare: async (page) => {
+      await page.locator('[data-slug="kiln-mug"]').getByRole('link').click();
+      await page.getByRole('button', { name: /^Edit / }).first().click();
+      await page.getByRole('button', { name: 'Remove photo 1' }).click();
+    },
+  },
   { name: 'admin orders', path: '/admin/orders' },
   { name: 'admin stock', path: '/admin/stock' },
   { name: 'admin ledger', path: '/admin/ledger' },

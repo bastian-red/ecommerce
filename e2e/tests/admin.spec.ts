@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { join } from 'node:path';
 import { ADMIN, API_BASE_URL, addFirstVariantToCart, fillCheckout, signIn } from './helpers';
 
 /**
@@ -62,6 +63,58 @@ test.describe('admin', () => {
     await expect(page.getByTestId('product-title')).toHaveText('E2E Widget');
     await expect(page.getByTestId('product-price')).toHaveText('$42.00');
     await expect(page.getByTestId('variant-stock').first()).toHaveText('7 left');
+  });
+
+  test('changes a price and a photo, and the shop shows both', async ({ page }) => {
+    await signIn(page, ADMIN.email, ADMIN.password);
+    const slug = `e2e-photo-${Date.now()}`;
+    await page.goto('/admin/products');
+    await page.getByTestId('product-title-input').fill('Photographed');
+    await page.getByTestId('product-slug-input').fill(slug);
+    await page.getByTestId('product-status-input').selectOption('ACTIVE');
+    await page.getByTestId('create-product').click();
+    await page.getByRole('link', { name: 'add one' }).click();
+    const sku = `PHOTO-${Date.now()}`;
+    await page.getByTestId('variant-sku-input').fill(sku);
+    await page.getByTestId('variant-name-input').fill('Standard');
+    await page.getByTestId('variant-price-input').fill('42');
+    await page.getByTestId('create-variant').click();
+
+    await page.getByRole('button', { name: `Edit ${sku}` }).click();
+    const price = page.getByLabel(`Price of ${sku} in USD`);
+    await expect(price).toHaveValue('42.00');
+    await price.fill('free');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    const row = page.locator(`[data-sku="${sku}"]`);
+    await expect(row.getByRole('alert')).toContainText('Write the price as an amount');
+    await price.fill('39.50');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(row).toContainText('$39.50');
+    await expect(page.getByRole('button', { name: `Edit ${sku}` })).toBeFocused();
+
+    const photo = join(__dirname, '../../packages/db/prisma/seed-images/kiln-mug.webp');
+    await page
+      .getByLabel('Photo', { exact: true })
+      .setInputFiles({ name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(9_000_000) });
+    await page.getByLabel('What it shows').fill('A mug on a shelf');
+    await page.getByRole('button', { name: 'Add photo' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'over 8 MB' })).toBeVisible();
+    await page.getByLabel('Photo', { exact: true }).setInputFiles(photo);
+    await page.getByRole('button', { name: 'Add photo' }).click();
+    await expect(page.getByText('Added. It is in the shop now.')).toBeVisible();
+
+    await page.goto(`/products/${slug}`);
+    await expect(page.getByTestId('product-price')).toHaveText('$39.50');
+    const shown = page.getByRole('img', { name: 'A mug on a shelf' });
+    // The file itself arrived, not only a tag that points at it.
+    await expect
+      .poll(() => shown.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(100);
+
+    await page.goBack();
+    await page.getByRole('button', { name: 'Remove photo 1' }).click();
+    await page.getByRole('button', { name: 'Remove photo', exact: true }).click();
+    await expect(page.getByText('No photos yet.')).toBeVisible();
   });
 
   test('a stock change writes a ledger row that explains it', async ({ page }) => {

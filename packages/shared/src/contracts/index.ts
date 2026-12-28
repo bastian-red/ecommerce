@@ -447,7 +447,8 @@ export type AdminStockView = z.infer<typeof adminStockViewSchema>;
 
 export const adminImageInputSchema = z.object({
   alt: z.string().max(200).default(''),
-  position: z.number().int().min(0).max(99).default(0),
+  /** After the others when left out. A form sends it as text. */
+  position: z.coerce.number().int().min(0).max(99).optional(),
 });
 export type AdminImageInput = z.infer<typeof adminImageInputSchema>;
 

@@ -297,3 +297,21 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
+
+/* A product's photos, in the shop's own 4:5 crop. */
+[data-surface='admin'] .photo-list {
+  list-style: none;
+  margin: 0 0 var(--s-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s-4);
+}
+[data-surface='admin'] .photo-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--surface-2);
+  margin-bottom: var(--s-2);
+}

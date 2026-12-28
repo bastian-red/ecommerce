@@ -1,7 +1,8 @@
-import { formatMoney, type Product } from '@shop/shared';
-import Link from 'next/link';
+import type { Product } from '@shop/shared';
 import { notFound } from 'next/navigation';
 import { CreateVariantForm, StatusSelect } from '../../../../components/product-admin-forms';
+import { ProductPhotos } from '../../../../components/product-photos';
+import { VariantRow } from '../../../../components/variant-row';
 import { ApiError, apiFetch } from '../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -42,23 +43,18 @@ export default async function AdminProductPage({ params }: { params: Promise<{ i
                     <th>SKU</th>
                     <th className="num">Price</th>
                     <th className="num">Available</th>
+                    <th>Change</th>
                   </tr>
                 </thead>
                 <tbody>
                   {product.variants.map((variant) => (
-                    <tr key={variant.id} data-testid="admin-variant-row" data-sku={variant.sku}>
-                      <td>{variant.name}</td>
-                      <td className="mono">
-                        <Link href={`/admin/ledger?variantId=${variant.id}`}>{variant.sku}</Link>
-                      </td>
-                      <td className="num">{formatMoney(variant.priceCents)}</td>
-                      <td className="num">{variant.availableStock}</td>
-                    </tr>
+                    <VariantRow key={variant.id} productId={product.id} variant={variant} />
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+          <ProductPhotos product={product} />
         </section>
         <aside>
           <CreateVariantForm product={product} />

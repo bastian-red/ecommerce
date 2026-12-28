@@ -14,6 +14,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   adminImageInputSchema,
+  type AdminImageInput,
   adminProductInputSchema,
   adminProductUpdateSchema,
   adminVariantInputSchema,
@@ -136,7 +137,7 @@ export class AdminController {
   addImage(
     @Param('id', new ZodValidationPipe(idSchema)) id: string,
     @UploadedFile() file: Express.Multer.File | undefined,
-    @Body(new ZodValidationPipe(adminImageInputSchema)) body: { alt: string; position: number },
+    @Body(new ZodValidationPipe(adminImageInputSchema)) body: AdminImageInput,
   ): Promise<ProductImage> {
     return this.admin.addImage(id, file, body);
   }

@@ -10,6 +10,7 @@ import {
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ApiError, apiFetch, cartApiFetch, getCartId } from '../lib/api';
+import { PHOTO_TOO_LARGE } from '../lib/photo';
 
 /**
  * Server Actions are the only place the browser can mutate anything.
@@ -247,6 +248,54 @@ export async function adminCreateVariant(
     });
   } catch (error) {
     return { error: error instanceof ApiError ? error.message : 'Could not create the variant.' };
+  }
+  updateTag('catalog');
+  revalidatePath(`/admin/products/${productId}`);
+  return {};
+}
+
+export async function adminUpdateVariant(
+  productId: string,
+  variantId: string,
+  formData: FormData,
+): Promise<ActionState> {
+  const priceCents = parseMoney(String(formData.get('price') ?? ''));
+  if (priceCents === null) return { error: 'Write the price as an amount, like 42 or 42.50.' };
+  try {
+    await apiFetch(`/admin/variants/${variantId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: String(formData.get('name') ?? ''), priceCents }),
+    });
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.message : 'Could not change the variant.' };
+  }
+  updateTag('catalog');
+  revalidatePath(`/admin/products/${productId}`);
+  return {};
+}
+
+export async function adminAddImage(productId: string, formData: FormData): Promise<ActionState> {
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) return { error: 'Choose a photo first.' };
+  const body = new FormData();
+  body.append('file', file);
+  body.append('alt', String(formData.get('alt') ?? '').trim());
+  try {
+    await apiFetch(`/admin/products/${productId}/images`, { method: 'POST', body });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 413) return { error: PHOTO_TOO_LARGE };
+    return { error: error instanceof ApiError ? error.message : 'Could not add the photo.' };
+  }
+  updateTag('catalog');
+  revalidatePath(`/admin/products/${productId}`);
+  return {};
+}
+
+export async function adminDeleteImage(productId: string, imageId: string): Promise<ActionState> {
+  try {
+    await apiFetch(`/admin/images/${imageId}`, { method: 'DELETE' });
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.message : 'Could not remove the photo.' };
   }
   updateTag('catalog');
   revalidatePath(`/admin/products/${productId}`);

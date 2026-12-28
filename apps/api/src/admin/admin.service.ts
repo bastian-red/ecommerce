@@ -282,8 +282,13 @@ export class AdminService {
     const key = buildStorageKey(productId, file.mimetype);
     await this.storage.put({ key, body: file.buffer, contentType: file.mimetype });
 
+    const last = await this.prisma.productImage.aggregate({
+      where: { productId },
+      _max: { position: true },
+    });
+    const position = input.position ?? (last._max.position ?? -1) + 1;
     const image = await this.prisma.productImage.create({
-      data: { productId, storageKey: key, alt: input.alt, position: input.position },
+      data: { productId, storageKey: key, alt: input.alt, position },
     });
     return {
       id: image.id,

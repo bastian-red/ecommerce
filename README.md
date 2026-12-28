@@ -8,7 +8,7 @@ not have:
 2. **Twenty buyers can race for the last three units and exactly three of them
    win.** No oversell is reachable, by construction.
 
-Everything else here (catalog, search, cart, checkout, admin panel, stock ledger)
+Everything else here (catalog, search, cart, checkout, product photos, admin panel, stock ledger)
 exists so those two properties have somewhere real to live.
 
 ![CI](https://github.com/bastian-red/ecommerce/actions/workflows/ci.yml/badge.svg)
@@ -276,7 +276,7 @@ Five lanes, five budgets.
 pnpm lint && pnpm typecheck && pnpm test   # gate: unit tests, no I/O, ~2s (incl. contrast + identity)
 node scripts/env-contract.mjs              # gate: turbo.json vs .env.example vs what the code reads
 ./scripts/dev-smoke.sh                     # boots `pnpm dev` and asserts the shop actually renders
-./scripts/integration.sh                   # 39 tests against real Postgres + Redis
+./scripts/integration.sh                   # 40 tests against real Postgres + Redis
 ./scripts/e2e.sh                           # Playwright specs x 2 browsers, incl. axe
 ./scripts/a11y-baseline.sh                 # records axe findings to a file instead of failing
 ```
